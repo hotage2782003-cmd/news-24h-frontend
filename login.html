@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập Độc giả - 24H NEWS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f8fafc; font-family: 'Segoe UI', sans-serif; }
+        .auth-card { max-width: 450px; margin: 60px auto; border-radius: 12px; border: none; }
+        .btn-danger { background-color: #c82333; }
+        .nav-pills .nav-link.active { background-color: #c82333; }
+        .nav-pills .nav-link { color: #475569; font-weight: 600; }
+        .btn-google { background-color: #ea4335; color: white; border: none; }
+        .btn-facebook { background-color: #1877f2; color: white; border: none; }
+        .btn-google:hover, .btn-facebook:hover { color: white; opacity: 0.9; }
+        .divider { display: flex; align-items: center; text-align: center; margin: 20px 0; color: #64748b; font-size: 0.9rem; }
+        .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px solid #cbd5e1; }
+        .divider:not(:empty)::before { margin-right: .5em; }
+        .divider:not(:empty)::after { margin-left: .5em; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="text-center mt-5 mb-3">
+            <a href="index.html" class="text-decoration-none">
+                <h1 class="fw-bold text-danger">24H<span class="text-dark fw-light">NEWS</span></h1>
+            </a>
+            <p class="text-muted">Cổng thông tin Độc giả</p>
+        </div>
+
+        <div class="card shadow-lg auth-card p-4">
+            <!-- NÚT ĐĂNG NHẬP MẠNG XÃ HỘI -->
+            <div class="d-flex flex-column gap-2 mb-3">
+                <button class="btn btn-google fw-bold py-2" onclick="simulateSocialLogin('Google')">
+                    <i class="fa-brands fa-google me-2"></i> Đăng nhập bằng Google
+                </button>
+                <button class="btn btn-facebook fw-bold py-2" onclick="simulateSocialLogin('Facebook')">
+                    <i class="fa-brands fa-facebook me-2"></i> Đăng nhập bằng Facebook
+                </button>
+            </div>
+
+            <div class="divider">Hoặc đăng nhập bằng tài khoản</div>
+
+            <ul class="nav nav-pills nav-justified mb-4" id="authTabs">
+                <li class="nav-item"><button class="nav-link active" onclick="showForm('login')">Đăng nhập</button></li>
+                <li class="nav-item"><button class="nav-link" onclick="showForm('register')">Đăng ký mới</button></li>
+            </ul>
+
+            <!-- FORM ĐĂNG NHẬP -->
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Tên đăng nhập</label>
+                    <input type="text" class="form-control" id="login_username" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Mật khẩu</label>
+                    <input type="password" class="form-control" id="login_password" required>
+                </div>
+                <button type="submit" class="btn btn-danger w-100 py-2 fw-bold">ĐĂNG NHẬP</button>
+            </form>
+
+            <!-- FORM ĐĂNG KÝ -->
+            <form id="registerForm" class="d-none" onsubmit="handleRegister(event)">
+                <div class="mb-3"><label class="form-label fw-semibold">Họ và tên</label><input type="text" class="form-control" id="reg_fullname" required></div>
+                <div class="mb-3"><label class="form-label fw-semibold">Tên đăng nhập</label><input type="text" class="form-control" id="reg_username" required></div>
+                <div class="mb-3"><label class="form-label fw-semibold">Email</label><input type="email" class="form-control" id="reg_email" required></div>
+                <div class="mb-3"><label class="form-label fw-semibold">Mật khẩu</label><input type="password" class="form-control" id="reg_password" required></div>
+                <button type="submit" class="btn btn-success w-100 py-2 fw-bold">TẠO TÀI KHOẢN</button>
+            </form>
+
+            <!-- ĐÂY LÀ ĐƯỜNG DẪN DUY NHẤT VÀO TÒA SOẠN CMS -->
+            <div class="text-center mt-4 border-top pt-3">
+                <small class="text-muted">Bạn là Biên tập viên? <a href="admin-login.html" class="text-danger fw-bold">Đăng nhập Tòa soạn (CMS)</a></small>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'https://news24hbackend-9ay60adl.back4.app/api';
+
+        function showForm(type) {
+            document.getElementById('loginForm').classList.toggle('d-none', type !== 'login');
+            document.getElementById('registerForm').classList.toggle('d-none', type === 'login');
+            document.querySelectorAll('#authTabs .nav-link')[0].classList.toggle('active', type === 'login');
+            document.querySelectorAll('#authTabs .nav-link')[1].classList.toggle('active', type !== 'login');
+        }
+
+        async function simulateSocialLogin(provider) {
+            const mockName = prompt(`(Giả lập SDK ${provider}) Vui lòng nhập Họ Tên của bạn trên MXH:`, `Nguyễn Văn ${provider}`);
+            if (!mockName) return;
+            const mockEmail = prompt(`(Giả lập SDK ${provider}) Vui lòng nhập Email MXH của bạn:`, `user${Math.floor(Math.random()*100)}@gmail.com`);
+            if (!mockEmail) return;
+
+            try {
+                const res = await fetch(`${API_URL}/auth/social-login`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: mockEmail, fullname: mockName, provider: provider })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error);
+
+                localStorage.setItem('currentUser', JSON.stringify(data.user));
+                alert(`Xin chào ${data.user.fullname}! Bạn đã đăng nhập thành công.`);
+                window.location.href = 'index.html';
+            } catch (err) { alert(err.message); }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            try {
+                const res = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: document.getElementById('login_username').value, password: document.getElementById('login_password').value, portal: 'reader' })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error);
+                localStorage.setItem('currentUser', JSON.stringify(data.user));
+                window.location.href = 'index.html';
+            } catch (err) { alert(err.message); }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            try {
+                const res = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ fullname: document.getElementById('reg_fullname').value, username: document.getElementById('reg_username').value, email: document.getElementById('reg_email').value, password: document.getElementById('reg_password').value })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error);
+                alert('Đăng ký thành công! Hãy đăng nhập.'); showForm('login');
+            } catch (err) { alert(err.message); }
+        }
+    </script>
+</body>
+</html>

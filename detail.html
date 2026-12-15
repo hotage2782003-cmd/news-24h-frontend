@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi tiết bài viết - 24H NEWS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { --main-red: #c82333; --main-dark: #0f172a; --text-main: #1e293b; --border-color: #e2e8f0; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background-color: #f8fafc; color: var(--text-main); line-height: 1.8; }
+        .top-utility-bar { background-color: #f1f5f9; font-size: 0.82rem; padding: 6px 0; border-bottom: 1px solid var(--border-color); }
+        .ticker-badge { background-color: var(--main-red); color: #fff; font-weight: 700; font-size: 0.7rem; padding: 3px 8px; border-radius: 3px; }
+        .navbar-main { background-color: var(--main-red); z-index: 1030; }
+        .navbar-brand { font-size: 2.1rem; font-weight: 900; letter-spacing: -1px; }
+        .nav-link { font-weight: 700; text-transform: uppercase; font-size: 0.88rem; padding: 12px 14px !important; color: rgba(255,255,255,0.92) !important; }
+        
+        .article-title { font-size: 2.3rem; font-weight: 800; line-height: 1.3; }
+        .article-meta { font-size: 0.9rem; font-weight: 600; color: #64748b; border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); padding: 15px 0; }
+        .article-content { font-size: 1.15rem; color: #334155; }
+        .article-content img { max-width: 100%; height: auto; border-radius: 8px; margin: 20px 0; }
+        
+        .utility-btn { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 20px; padding: 5px 15px; font-size: 0.85rem; font-weight: 600; color: #475569; transition: all 0.2s; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+        .utility-btn:hover { background: #e2e8f0; color: var(--main-red); }
+        .share-btn { width: 35px; height: 35px; border-radius: 50%; display: inline-flex; justify-content: center; align-items: center; color: white; cursor: pointer; text-decoration: none; }
+        .btn-fb { background: #1877f2; } .btn-tw { background: #000000; } .btn-zl { background: #0068ff; } .btn-link { background: #64748b; }
+        
+        .poll-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 20px; margin: 30px 0; }
+        .feedback-box { background: #fff1f2; border: 1px dashed #fecdd3; border-radius: 8px; padding: 15px; text-align: center; margin-top: 30px; }
+
+        .comments-section { background: white; border-radius: 8px; padding: 20px; border: 1px solid var(--border-color); margin-top: 40px; }
+        .comment-box { margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #f1f5f9; }
+        .comment-avatar { width: 45px; height: 45px; background-color: #e2e8f0; color: #475569; font-weight: bold; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+        .comment-actions { display: flex; gap: 15px; font-size: 0.8rem; margin-top: 8px; font-weight: 600; color: #64748b; }
+        .comment-actions span { cursor: pointer; transition: color 0.2s; }
+        .comment-actions span:hover { color: var(--main-red); }
+        .comment-actions span.disabled-action { cursor: not-allowed; color: #cbd5e1 !important; }
+        .reply-box { margin-left: 60px; margin-top: 15px; border-left: 2px solid #e2e8f0; padding-left: 15px; }
+
+        .recommend-card { border: none; box-shadow: 0 2px 4px rgba(0,0,0,0.05); transition: transform 0.2s; height: 100%; border-radius: 8px; overflow: hidden; }
+        .recommend-card:hover { transform: translateY(-5px); }
+        .recommend-img { height: 140px; object-fit: cover; width: 100%; }
+        
+        .sidebar-img { width: 90px; height: 70px; object-fit: cover; border-radius: 4px; }
+        .news-title { color: #1e293b; text-decoration: none; font-weight: 700; transition: color 0.2s; }
+        .news-title:hover { color: var(--main-red); }
+
+        footer { background-color: var(--main-dark); color: #94a3b8; padding: 60px 0 20px; font-size: 0.9rem; margin-top: 60px; }
+        footer h5 { color: white; font-weight: 800; font-size: 1rem; text-transform: uppercase; margin-bottom: 20px; position: relative; padding-bottom: 8px; }
+        footer h5::after { content: ''; position: absolute; left: 0; bottom: 0; width: 30px; height: 2px; background-color: var(--main-red); }
+        footer a { color: #94a3b8; text-decoration: none; transition: color 0.2s; }
+        footer a:hover { color: white; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. TOP UTILITY BAR & NAVBAR -->
+    <div class="top-utility-bar d-none d-lg-block">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-3">
+                <span><i class="fa-regular fa-calendar-days text-danger"></i> <span id="current-date"></span></span>
+                <span class="text-muted">|</span><span><i class="fa-solid fa-location-dot text-danger"></i> Hà Nội 28°C</span>
+            </div>
+            <div class="d-flex align-items-center gap-2 overflow-hidden" style="max-width: 45%;">
+                <span class="ticker-badge">TIN NÓNG</span>
+                <a href="#" class="text-dark text-decoration-none text-truncate fw-semibold" id="top-trending-text">Đang tải tin...</a>
+            </div>
+        </div>
+    </div>
+
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-main sticky-top shadow">
+        <div class="container">
+            <a class="navbar-brand text-white" href="index.html">24H<span style="font-weight: 300;">NEWS</span></a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0" id="dynamic-menu"></ul>
+                <form class="d-flex" onsubmit="handleSearch(event)">
+                    <div class="input-group">
+                        <input class="form-control form-control-sm border-0" type="search" placeholder="Tìm kiếm tin tức..." id="search-input">
+                        <button class="btn btn-dark btn-sm px-3" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    </div>
+                </form>
+                <div class="d-flex align-items-center ms-lg-3 mt-2 mt-lg-0" id="user-menu-action">
+                    <a href="login.html" class="btn btn-outline-light btn-sm fw-bold"><i class="fa-solid fa-user me-1"></i> Đăng nhập</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 2. NỘI DUNG CHÍNH -->
+    <div class="container my-5">
+        <div id="loader" class="text-center py-5"><div class="spinner-border text-danger"></div></div>
+
+        <div class="row d-none" id="detail-wrapper">
+            <div class="col-lg-8 pe-lg-4 mb-4">
+                <span class="badge bg-danger text-white mb-2 px-3 py-2 text-uppercase fs-6" id="article-category">Tin tức</span>
+                <h1 class="article-title mb-3" id="article-title">Đang tải...</h1>
+                
+                <div class="article-meta d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                    <div class="d-flex align-items-center gap-3">
+                        <span id="article-author" class="text-dark fw-bold"><i class="fa-solid fa-user text-danger"></i> Tòa soạn</span>
+                        <span id="article-date" class="text-muted"><i class="fa-regular fa-clock text-danger"></i> --/--/----</span>
+                        <span id="article-views" class="text-success fw-bold ms-2"><i class="fa-solid fa-eye"></i> 0 Lượt xem</span>
+                        
+                        <button class="utility-btn ms-2" id="tts-btn" onclick="toggleAudioReader()">
+                            <i class="fa-solid fa-headphones"></i> Đọc bài viết
+                        </button>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <a href="javascript:void(0)" class="share-btn btn-fb" onclick="shareSocial('fb')" title="Chia sẻ Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="javascript:void(0)" class="share-btn btn-zl" onclick="shareSocial('zl')" title="Chia sẻ Zalo">Z</a>
+                        <a href="javascript:void(0)" class="share-btn btn-tw" onclick="shareSocial('tw')" title="Chia sẻ X"><i class="fa-brands fa-x-twitter"></i></a>
+                        <a href="javascript:void(0)" class="share-btn btn-link" onclick="shareSocial('copy')" title="Copy Link"><i class="fa-solid fa-link"></i></a>
+                        <button class="btn btn-sm btn-outline-danger fw-bold ms-2" onclick="saveCurrentArticle()"><i class="fa-regular fa-bookmark"></i> Lưu</button>
+                    </div>
+                </div>
+
+                <div class="mb-4 text-center" id="article-thumb-container"></div>
+                <div class="article-content" id="article-content"></div>
+
+                <!-- QUẢNG CÁO TRONG BÀI VIẾT -->
+                <div id="ad-article-container" class="my-4 text-center w-100"></div>
+
+                <div id="poll-container"></div>
+
+                <div class="feedback-box">
+                    <p class="mb-2 text-dark fw-semibold">Bạn phát hiện bài viết có lỗi chính tả, sai thông tin hoặc muốn gửi thêm tin tức nóng?</p>
+                    <button class="btn btn-sm btn-danger fw-bold" data-bs-toggle="modal" data-bs-target="#feedbackModal">
+                        <i class="fa-solid fa-triangle-exclamation"></i> Gửi phản hồi / Báo lỗi Tòa soạn
+                    </button>
+                </div>
+
+                <div class="mt-5 mb-4 border-top pt-4 d-none" id="recommendation-section">
+                    <h4 class="fw-bold mb-3"><i class="fa-solid fa-bolt text-warning"></i> Dành riêng cho bạn</h4>
+                    <div class="row" id="recommended-list"></div>
+                </div>
+
+                <div class="comments-section shadow-sm">
+                    <h4 class="fw-bold mb-4 border-bottom pb-2"><i class="fa-regular fa-comments text-danger me-2"></i> Ý kiến bạn đọc (<span id="comment-count">0</span>)</h4>
+                    <div id="comment-form-container" class="mb-4">
+                        <div class="alert alert-secondary text-center">Vui lòng <a href="login.html" class="fw-bold text-danger">Đăng nhập</a> để bình luận.</div>
+                    </div>
+                    <div id="comments-list"></div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="sticky-top" style="top: 110px;">
+                    <!-- QUẢNG CÁO CỘT BÊN PHẢI -->
+                    <div id="ad-sidebar-container" class="mb-4 text-center w-100"></div>
+
+                    <div class="border-bottom border-2 border-danger pb-2 mb-3">
+                        <h5 class="fw-bold text-uppercase m-0">Tin Mới Nhất</h5>
+                    </div>
+                    <div id="sidebar-latest-news" class="d-flex flex-column gap-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL BÁO LỖI -->
+    <div class="modal fade" id="feedbackModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white"><h5 class="modal-title fw-bold"><i class="fa-solid fa-envelope-open-text me-2"></i> Đóng góp & Báo lỗi</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <form id="feedbackForm" onsubmit="submitFeedback(event)">
+                        <div class="mb-3"><label class="form-label fw-bold">Loại phản hồi</label><select class="form-select" id="fb_type"><option value="error">Báo lỗi bài viết</option><option value="submission">Gửi thêm tin tức/video</option></select></div>
+                        <div class="mb-3"><label class="form-label fw-bold">Nội dung chi tiết</label><textarea class="form-control" id="fb_content" rows="4" placeholder="Nhập mô tả..." required></textarea></div>
+                        <button type="submit" class="btn btn-danger w-100 fw-bold">GỬI TÒA SOẠN</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <div class="row mb-4">
+                <div class="col-lg-4 mb-4">
+                    <h3 class="text-white fw-bold mb-3">24H<span style="font-weight: 300;">NEWS</span></h3>
+                    <p class="pe-lg-3">Hệ thống Xuất bản và Quản trị Nội dung Tin tức số chuyên nghiệp.</p>
+                </div>
+                <div class="col-lg-2 col-6 mb-4">
+                    <h5>Chuyên Mục</h5><ul class="list-unstyled d-flex flex-column gap-2" id="footer-categories"></ul>
+                </div>
+                <div class="col-lg-2 col-6 mb-4">
+                    <h5>Thông Tin</h5>
+                    <ul class="list-unstyled d-flex flex-column gap-2">
+                        <li><a href="#">Giới thiệu tòa soạn</a></li><li><a href="#">Bảng giá quảng cáo</a></li><li><a href="#">Chính sách bảo mật</a></li><li><a href="#">Điều khoản sử dụng</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4 mb-4">
+                    <h5>Liên Hệ</h5>
+                    <p class="mb-2"><i class="fa-solid fa-location-dot text-danger"></i> Tầng 5, Tòa nhà Báo chí, Xuân Đỉnh, Bắc Từ Liêm, Hà Nội</p>
+                    <p class="mb-2"><i class="fa-solid fa-phone text-danger"></i> Đường dây nóng: 0123.456.789</p>
+                    <p class="mb-0"><i class="fa-solid fa-envelope text-danger"></i> Email: toasoan@24hnews.vn</p>
+                </div>
+            </div>
+            <div class="border-top border-secondary pt-4 text-center">
+                <p class="mb-1 fw-semibold text-white">ĐỒ ÁN TỐT NGHIỆP CỬ NHÂN CÔNG NGHỆ THÔNG TIN</p>
+                <p class="mb-0 text-muted" style="font-size: 0.8rem;">Đề tài: Xây dựng hệ thống xuất bản và quản trị nội dung tin tức số cho trang thông tin điện tử 24h</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const API_URL = 'https://news24hbackend-9ay60adl.back4.app/api';
+        const articleId = new URLSearchParams(window.location.search).get('id');
+        let activeUser = JSON.parse(localStorage.getItem('currentUser')) || JSON.parse(localStorage.getItem('cmsUser'));
+        let isPlayingSpeech = false;
+        let speechUtterance = null;
+
+        document.getElementById('current-date').innerText = new Date().toLocaleDateString('vi-VN');
+        function stripHTML(html) { return new DOMParser().parseFromString(html || "", 'text/html').body.textContent || ""; }
+
+        function handleSearch(e) {
+            e.preventDefault();
+            const q = document.getElementById('search-input').value.trim();
+            if (q) window.location.href = `search.html?q=${encodeURIComponent(q)}`;
+        }
+
+        if (activeUser) {
+            document.getElementById('user-menu-action').innerHTML = `
+                <a href="${activeUser.role === 'reader' ? 'profile.html' : 'admin.html'}" class="text-white fw-bold text-decoration-none me-3"><i class="fa-solid fa-circle-user text-warning"></i> ${activeUser.fullname}</a>
+                <button onclick="localStorage.clear(); window.location.reload();" class="btn btn-light btn-sm fw-bold text-danger">Đăng xuất</button>
+            `;
+            document.getElementById('comment-form-container').innerHTML = `
+                <form onsubmit="postComment(event, null)">
+                    <textarea class="form-control mb-2" id="comment_input_main" rows="3" placeholder="Chia sẻ góc nhìn của bạn..." required></textarea>
+                    <div class="text-end"><button type="submit" class="btn btn-primary fw-bold px-4"><i class="fa-solid fa-paper-plane"></i> Gửi</button></div>
+                </form>
+            `;
+        }
+
+        async function loadCategories() {
+            try {
+                const res = await fetch(`${API_URL}/categories`);
+                const categories = await res.json();
+                const menu = document.getElementById('dynamic-menu');
+                const footerMenu = document.getElementById('footer-categories');
+                menu.innerHTML = '<li class="nav-item"><a class="nav-link" href="index.html"><i class="fa-solid fa-house"></i></a></li>';
+                footerMenu.innerHTML = '';
+                categories.forEach(c => {
+                    menu.innerHTML += `<li class="nav-item"><a class="nav-link" href="category.html?id=${c.id}">${c.name}</a></li>`;
+                    footerMenu.innerHTML += `<li><a href="category.html?id=${c.id}">${c.name}</a></li>`;
+                });
+            } catch (err) { console.error(err); }
+        }
+
+        function toggleAudioReader() {
+            if (!('speechSynthesis' in window)) return alert('Trình duyệt không hỗ trợ đọc giọng nói!');
+            const btn = document.getElementById('tts-btn');
+            if (isPlayingSpeech) {
+                speechSynthesis.cancel();
+                isPlayingSpeech = false;
+                btn.innerHTML = '<i class="fa-solid fa-headphones"></i> Đọc bài viết';
+                btn.classList.remove('text-danger', 'border-danger');
+            } else {
+                const textToRead = document.getElementById('article-title').innerText + ". " + stripHTML(document.getElementById('article-content').innerHTML);
+                speechUtterance = new SpeechSynthesisUtterance(textToRead);
+                speechUtterance.lang = 'vi-VN';
+                speechUtterance.onend = () => {
+                    isPlayingSpeech = false;
+                    btn.innerHTML = '<i class="fa-solid fa-headphones"></i> Đọc bài viết';
+                    btn.classList.remove('text-danger', 'border-danger');
+                };
+                speechSynthesis.speak(speechUtterance);
+                isPlayingSpeech = true;
+                btn.innerHTML = '<i class="fa-solid fa-stop"></i> Đang đọc...';
+                btn.classList.add('text-danger', 'border-danger');
+            }
+        }
+
+        function shareSocial(platform) {
+            const url = encodeURIComponent(window.location.href);
+            const title = encodeURIComponent(document.title);
+            if(platform === 'fb') window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, '_blank');
+            if(platform === 'tw') window.open(`https://twitter.com/intent/tweet?url=${url}&text=${title}`, '_blank');
+            if(platform === 'zl') window.open(`https://zalo.me/share?url=${url}`, '_blank');
+            if(platform === 'copy') { navigator.clipboard.writeText(window.location.href); alert('Đã sao chép!'); }
+        }
+
+        async function saveCurrentArticle() {
+            if(!activeUser || activeUser.role !== 'reader') return alert('Chỉ Độc giả mới có tủ sách cá nhân!');
+            try {
+                const res = await fetch(`${API_URL}/user/saved-articles`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ user_id: activeUser.id, article_id: articleId }) });
+                if(res.ok) alert('Đã lưu bài viết vào tủ sách cá nhân!');
+                else alert((await res.json()).error);
+            } catch(err) { alert('Lỗi khi lưu!'); }
+        }
+
+        async function submitFeedback(e) {
+            e.preventDefault();
+            try {
+                await fetch(`${API_URL}/feedbacks`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ article_id: articleId, user_id: activeUser ? activeUser.id : null, type: document.getElementById('fb_type').value, content: document.getElementById('fb_content').value }) });
+                alert('Cảm ơn bạn đã phản hồi!');
+                bootstrap.Modal.getInstance(document.getElementById('feedbackModal')).hide();
+                document.getElementById('fb_content').value = '';
+            } catch(err) {}
+        }
+
+        // ====== TÍNH NĂNG TĂNG VIEW (Chỉ chạy ở trang detail) ======
+        async function increaseViewCount(id) {
+            try { await fetch(`${API_URL}/articles/${id}/view`, { method: 'PATCH' }); } 
+            catch (error) { console.error("Lỗi tăng view:", error); }
+        }
+
+        // ====== TÍNH NĂNG TẢI QUẢNG CÁO ======
+        async function loadPublicAds() {
+            try {
+                const res = await fetch(`${API_URL}/public/ads`);
+                const ads = await res.json();
+                
+                const sidebarContainer = document.getElementById('ad-sidebar-container');
+                const articleContainer = document.getElementById('ad-article-container');
+                
+                if(sidebarContainer) sidebarContainer.innerHTML = '';
+                if(articleContainer) articleContainer.innerHTML = '';
+
+                ads.forEach(ad => {
+                    const adHTML = `<a href="${ad.link}" target="_blank" class="d-block mb-3"><img src="${ad.image_url}" alt="${ad.title}" class="img-fluid rounded shadow-sm" style="max-width: 100%;"></a>`;
+                    if (ad.position === 'sidebar' && sidebarContainer) sidebarContainer.innerHTML += adHTML;
+                    else if (ad.position === 'in_article' && articleContainer) articleContainer.innerHTML += adHTML;
+                });
+            } catch (err) { console.error("Lỗi tải quảng cáo:", err); }
+        }
+
+        async function loadComments() {
+            try {
+                const res = await fetch(`${API_URL}/articles/${articleId}/comments`);
+                const comments = await res.json();
+                document.getElementById('comment-count').innerText = comments.length;
+                const container = document.getElementById('comments-list');
+                container.innerHTML = '';
+
+                const parents = comments.filter(c => !c.parent_id);
+                const children = comments.filter(c => c.parent_id);
+
+                parents.forEach(p => {
+                    container.innerHTML += renderCommentHTML(p);
+                    const replies = children.filter(c => c.parent_id === p.id);
+                    if (replies.length > 0) {
+                        let repliesHTML = `<div class="reply-box">`;
+                        replies.forEach(r => repliesHTML += renderCommentHTML(r, true));
+                        repliesHTML += `</div>`;
+                        container.innerHTML += repliesHTML;
+                    }
+                });
+            } catch (err) {}
+        }
+
+        function renderCommentHTML(c, isReply = false) {
+            let roleBadge = '<span class="badge bg-secondary ms-2" style="font-size:0.6rem;">ĐỘC GIẢ</span>';
+            if (c.role === 'admin') roleBadge = '<span class="badge bg-danger ms-2" style="font-size:0.6rem;">TỔNG BIÊN TẬP</span>';
+            else if (c.role === 'editor') roleBadge = '<span class="badge bg-primary ms-2" style="font-size:0.6rem;">BIÊN TẬP VIÊN</span>';
+            const ava = c.fullname.charAt(0).toUpperCase();
+
+            const replyForm = !activeUser ? '' : `<div class="mt-2 d-none" id="reply-form-${c.id}"><form onsubmit="postComment(event, ${isReply ? c.parent_id : c.id})"><div class="input-group input-group-sm"><input type="text" class="form-control" id="reply_input_${c.id}" placeholder="Viết câu trả lời..." required><button class="btn btn-dark" type="submit">Gửi</button></div></form></div>`;
+
+            let actionButtons = !activeUser ? `<span onclick="alert('Vui lòng đăng nhập!')"><i class="fa-regular fa-thumbs-up"></i> ${c.likes || 0}</span><span onclick="alert('Vui lòng đăng nhập!')"><i class="fa-regular fa-thumbs-down"></i> ${c.dislikes || 0}</span><span onclick="alert('Vui lòng đăng nhập!')" class="text-danger ms-auto"><i class="fa-solid fa-flag"></i> Báo xấu</span>` 
+            : (activeUser.id === c.user_id ? `<span class="disabled-action"><i class="fa-regular fa-thumbs-up"></i> ${c.likes || 0}</span><span class="disabled-action"><i class="fa-regular fa-thumbs-down"></i> ${c.dislikes || 0}</span><span onclick="document.getElementById('reply-form-${c.id}').classList.toggle('d-none')"><i class="fa-solid fa-reply"></i> Trả lời</span><span class="disabled-action ms-auto"><i class="fa-solid fa-flag"></i> Báo xấu</span>` 
+            : `<span onclick="actionComment(${c.id}, 'likes')"><i class="fa-regular fa-thumbs-up"></i> ${c.likes || 0}</span><span onclick="actionComment(${c.id}, 'dislikes')"><i class="fa-regular fa-thumbs-down"></i> ${c.dislikes || 0}</span><span onclick="document.getElementById('reply-form-${c.id}').classList.toggle('d-none')"><i class="fa-solid fa-reply"></i> Trả lời</span><span onclick="actionComment(${c.id}, 'reports')" class="text-danger ms-auto"><i class="fa-solid fa-flag"></i> Báo xấu</span>`);
+
+            return `<div class="d-flex gap-3 mb-3 ${isReply ? 'mt-3' : 'comment-box'}"><div class="comment-avatar shadow-sm" style="${isReply ? 'width:35px; height:35px; font-size:1rem;' : ''}">${ava}</div><div class="w-100"><h6 class="fw-bold mb-1" style="${isReply ? 'font-size:0.9rem;' : ''}">${c.fullname} ${roleBadge} <small class="text-muted ms-2 fw-normal" style="font-size:0.75rem;">${new Date(c.created_at).toLocaleString('vi-VN')}</small></h6><p class="mb-1 text-dark" style="font-size:0.95rem;">${c.content}</p><div class="comment-actions">${actionButtons}</div>${replyForm}</div></div>`;
+        }
+
+        async function postComment(e, parentId) { e.preventDefault(); const inputId = parentId ? `reply_input_${e.target.querySelector('input').id.split('_').pop()}` : 'comment_input_main'; try { await fetch(`${API_URL}/comments`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ article_id: articleId, user_id: activeUser.id, content: document.getElementById(inputId).value, parent_id: parentId }) }); loadComments(); } catch (err) {} }
+        async function actionComment(commentId, actionType) { try { await fetch(`${API_URL}/comments/${commentId}/action`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ action: actionType }) }); if (actionType === 'reports') alert('Đã gửi báo cáo vi phạm.'); loadComments(); } catch (err) {} }
+
+        async function initDetailPage() {
+            if (!articleId) return;
+            try {
+                // TĂNG VIEW ngay khi load bài viết thành công
+                await increaseViewCount(articleId);
+
+                await loadCategories();
+                const res = await fetch(`${API_URL}/articles/${articleId}`);
+                const article = await res.json();
+
+                document.getElementById('loader').classList.add('d-none');
+                document.getElementById('detail-wrapper').classList.remove('d-none');
+                
+                document.title = `${article.title} - 24H NEWS`;
+                document.getElementById('article-title').innerText = article.title;
+                document.getElementById('article-category').innerText = article.category || 'Tin tức';
+                document.getElementById('article-date').innerHTML = `<i class="fa-regular fa-clock text-danger"></i> ${new Date(article.created_at).toLocaleDateString('vi-VN')}`;
+                
+                // Hiển thị Lượt xem (Cộng 1 view vừa nãy vào UI)
+                const totalViews = (article.views || 0) + 1;
+                document.getElementById('article-views').innerHTML = `<i class="fa-solid fa-eye"></i> ${totalViews} Lượt xem`;
+
+                document.getElementById('article-content').innerHTML = article.content;
+                if (article.thumbnail) document.getElementById('article-thumb-container').innerHTML = `<img src="${article.thumbnail}" class="img-fluid rounded-3 shadow-sm" style="max-height: 450px; width: 100%; object-fit: cover;">`;
+
+                if (activeUser && activeUser.role === 'reader') { fetch(`${API_URL}/user/view-history`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: activeUser.id, article_id: articleId }) }).catch(e => {}); }
+
+                const allArticles = await (await fetch(`${API_URL}/articles`)).json();
+                const published = allArticles.filter(a => a.status === 'published');
+                
+                if (published.length > 0) { document.getElementById('top-trending-text').innerText = published[0].title; document.getElementById('top-trending-text').href = `detail.html?id=${published[0].id}`; }
+
+                const sidebarContainer = document.getElementById('sidebar-latest-news');
+                published.filter(a => a.id != articleId).slice(0, 5).forEach(a => { const thumb = a.thumbnail || 'https://images.unsplash.com/photo-1495020689067-958852a7765e?auto=format&fit=crop&w=200&q=80'; sidebarContainer.innerHTML += `<div class="d-flex align-items-center gap-3 pb-3 border-bottom"><a href="detail.html?id=${a.id}"><img src="${thumb}" class="sidebar-img shadow-sm"></a><div><span class="text-danger fw-bold" style="font-size: 0.65rem; text-transform: uppercase;">${a.category || 'Tin tức'}</span><br><a href="detail.html?id=${a.id}" class="news-title" style="font-size: 0.9rem;">${a.title}</a></div></div>`; });
+
+                const recommendations = published.filter(a => a.category_id === article.category_id && a.id != articleId).slice(0, 3);
+                if (recommendations.length > 0) {
+                    document.getElementById('recommendation-section').classList.remove('d-none');
+                    const recList = document.getElementById('recommended-list');
+                    recommendations.forEach(a => { const thumb = a.thumbnail || 'https://images.unsplash.com/photo-1495020689067-958852a7765e?auto=format&fit=crop&w=400&q=80'; recList.innerHTML += `<div class="col-md-4 mb-3"><div class="card recommend-card bg-transparent"><a href="detail.html?id=${a.id}"><img src="${thumb}" class="recommend-img"></a><div class="card-body p-2 px-0"><h6 class="fw-bold"><a href="detail.html?id=${a.id}" class="news-title" style="font-size: 0.95rem;">${a.title}</a></h6></div></div></div>`; });
+                }
+                loadComments();
+            } catch (err) { console.error(err); }
+        }
+
+        // Tải trang xong gọi hàm
+        initDetailPage();
+        document.addEventListener('DOMContentLoaded', loadPublicAds);
+    </script>
+</body>
+</html>

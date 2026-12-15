@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chuyên mục - 24H NEWS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { --main-red: #c82333; --main-dark: #0f172a; --text-main: #1e293b; --border-color: #e2e8f0; }
+        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background-color: #f8fafc; color: var(--text-main); line-height: 1.6; }
+        .top-utility-bar { background-color: #f1f5f9; font-size: 0.82rem; padding: 6px 0; border-bottom: 1px solid var(--border-color); }
+        .ticker-badge { background-color: var(--main-red); color: #fff; font-weight: 700; font-size: 0.7rem; padding: 3px 8px; border-radius: 3px; }
+        .navbar-main { background-color: var(--main-red); z-index: 1030; }
+        .navbar-brand { font-size: 2.1rem; font-weight: 900; letter-spacing: -1px; }
+        .nav-link { font-weight: 700; text-transform: uppercase; font-size: 0.88rem; padding: 12px 14px !important; color: rgba(255,255,255,0.92) !important; }
+        .nav-link:hover, .nav-link.active { color: #fde047 !important; background-color: rgba(0,0,0,0.12); border-radius: 4px; }
+        .news-title { font-weight: 700; color: var(--text-main); text-decoration: none; line-height: 1.4; transition: color 0.2s; }
+        .news-title:hover { color: var(--main-red); }
+        .summary-text { color: #475569; font-size: 0.93rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        .img-wrapper { overflow: hidden; border-radius: 8px; display: block; position: relative; background-color: #e2e8f0; }
+        .img-wrapper img { transition: transform 0.4s ease; width: 100%; object-fit: cover; }
+        .img-wrapper:hover img { transform: scale(1.03); }
+        .sub-hero-img { height: 260px; object-fit: cover; }
+        .sidebar-img { width: 110px; height: 80px; flex-shrink: 0; object-fit: cover; }
+        .grid-img { height: 180px; object-fit: cover; }
+        .section-header { position: relative; border-bottom: 2px solid var(--border-color); padding-bottom: 10px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; }
+        .section-header h3 { font-weight: 800; text-transform: uppercase; font-size: 1.25rem; margin: 0; color: var(--main-dark); position: relative; }
+        .section-header h3::after { content: ''; position: absolute; left: 0; bottom: -12px; width: 50px; height: 3px; background-color: var(--main-red); }
+        footer { background-color: var(--main-dark); color: #94a3b8; padding: 60px 0 20px; font-size: 0.9rem; margin-top: 60px; }
+        footer h5 { color: white; font-weight: 800; font-size: 1rem; text-transform: uppercase; margin-bottom: 20px; position: relative; padding-bottom: 8px; }
+        footer h5::after { content: ''; position: absolute; left: 0; bottom: 0; width: 30px; height: 2px; background-color: var(--main-red); }
+        footer a { color: #94a3b8; text-decoration: none; transition: color 0.2s; }
+        footer a:hover { color: white; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. TOP UTILITY BAR -->
+    <div class="top-utility-bar d-none d-lg-block">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-3">
+                <span><i class="fa-regular fa-calendar-days me-1 text-danger"></i> <span id="current-date">--/--/----</span></span>
+                <span class="text-muted">|</span>
+                <span><i class="fa-solid fa-location-dot me-1 text-danger"></i> Hà Nội 28°C</span>
+            </div>
+            <div class="d-flex align-items-center gap-2 overflow-hidden" style="max-width: 45%;">
+                <span class="ticker-badge">TIN NÓNG</span>
+                <a href="#" class="text-dark text-decoration-none text-truncate fw-semibold" id="top-trending-text">Đang tải dòng tin tức mới nhất...</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. MAIN NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-main sticky-top shadow">
+        <div class="container">
+            <a class="navbar-brand text-white" href="index.html">24H<span style="font-weight: 300;">NEWS</span></a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0" id="dynamic-menu">
+                    <li class="nav-item"><a class="nav-link" href="index.html"><i class="fa-solid fa-house"></i></a></li>
+                </ul>
+                <form class="d-flex" onsubmit="handleSearch(event)">
+                    <div class="input-group">
+                        <input class="form-control form-control-sm border-0" type="search" placeholder="Tìm kiếm tin tức..." id="search-input">
+                        <button class="btn btn-dark btn-sm px-3" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    </div>
+                </form>
+                <div class="d-flex align-items-center ms-lg-3 mt-2 mt-lg-0" id="user-menu-action">
+                    <a href="login.html" class="btn btn-outline-light btn-sm fw-bold"><i class="fa-solid fa-user me-1"></i> Đăng nhập</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 3. NỘI DUNG CHUYÊN MỤC -->
+    <div class="container my-4">
+        <div class="section-header"><h3 id="category-title">Đang tải chuyên mục...</h3></div>
+        <div id="loader" class="text-center py-5">
+            <div class="spinner-border text-danger"></div>
+            <p class="mt-2 text-muted fw-bold">Đang tải danh sách bài viết...</p>
+        </div>
+
+        <div class="row d-none" id="category-content">
+            <div class="col-lg-8 mb-4">
+                <div id="featured-article"></div>
+                <hr class="my-4">
+                <div class="row" id="articles-grid"></div>
+            </div>
+            <div class="col-lg-4 mb-4">
+                <!-- VỊ TRÍ QUẢNG CÁO SIDEBAR -->
+                <div id="ad-sidebar-container" class="mb-4 text-center w-100"></div>
+
+                <div class="section-header"><h3>Tin Mới Cập Nhật</h3></div>
+                <div id="sidebar-articles" class="d-flex flex-column gap-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. FOOTER -->
+    <footer>
+        <div class="container">
+            <div class="row mb-4">
+                <div class="col-lg-4 mb-4">
+                    <h3 class="text-white fw-bold mb-3">24H<span style="font-weight: 300;">NEWS</span></h3>
+                    <p class="pe-lg-3">Hệ thống Xuất bản và Quản trị Nội dung Tin tức số chuyên nghiệp.</p>
+                </div>
+                <div class="col-lg-2 col-6 mb-4">
+                    <h5>Chuyên Mục</h5>
+                    <ul class="list-unstyled d-flex flex-column gap-2" id="footer-categories"></ul>
+                </div>
+                <div class="col-lg-2 col-6 mb-4">
+                    <h5>Thông Tin</h5>
+                    <ul class="list-unstyled d-flex flex-column gap-2">
+                        <li><a href="#">Giới thiệu tòa soạn</a></li><li><a href="#">Bảng giá quảng cáo</a></li><li><a href="#">Chính sách bảo mật</a></li><li><a href="#">Điều khoản sử dụng</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4 mb-4">
+                    <h5>Liên Hệ</h5>
+                    <p class="mb-2"><i class="fa-solid fa-location-dot me-2 text-danger"></i> Tầng 5, Tòa nhà Báo chí, Xuân Đỉnh, Hà Nội</p>
+                    <p class="mb-2"><i class="fa-solid fa-phone me-2 text-danger"></i> Đường dây nóng: 0123.456.789</p>
+                    <p class="mb-0"><i class="fa-solid fa-envelope me-2 text-danger"></i> Email: toasoan@24hnews.vn</p>
+                </div>
+            </div>
+            <div class="border-top border-secondary pt-4 text-center">
+                <p class="mb-1 fw-semibold text-white">ĐỒ ÁN TỐT NGHIỆP CỬ NHÂN CÔNG NGHỆ THÔNG TIN</p>
+                <p class="mb-0 text-muted" style="font-size: 0.8rem;">Đề tài: Xây dựng hệ thống xuất bản và quản trị nội dung tin tức số cho trang thông tin điện tử 24h</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const API_URL = 'https://news24hbackend-9ay60adl.back4.app/api';
+        const categoryId = new URLSearchParams(window.location.search).get('id');
+
+        document.getElementById('current-date').innerText = new Date().toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+        function stripHTML(html) { let doc = new DOMParser().parseFromString(html || "", 'text/html'); return doc.body.textContent || ""; }
+
+        function checkUserLoginStatus() {
+            const user = JSON.parse(localStorage.getItem('currentUser')) || JSON.parse(localStorage.getItem('cmsUser'));
+            const actionContainer = document.getElementById('user-menu-action');
+            if (user && actionContainer) {
+                const targetPage = user.role === 'reader' ? 'profile.html' : 'admin.html';
+                actionContainer.innerHTML = `<a href="${targetPage}" class="text-white fw-bold text-decoration-none me-3" style="font-size: 0.9rem;"><i class="fa-solid fa-circle-user text-warning me-1"></i> ${user.fullname}</a><button onclick="logoutUser()" class="btn btn-light btn-sm fw-bold text-danger py-1 px-2" style="font-size: 0.8rem;">Đăng xuất</button>`;
+            }
+        }
+
+        function logoutUser() {
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('cmsUser');
+            window.location.reload();
+        }
+
+        function handleSearch(e) {
+            e.preventDefault();
+            const q = document.getElementById('search-input').value.trim();
+            if (q) window.location.href = `search.html?q=${encodeURIComponent(q)}`;
+        }
+
+        async function loadCategories() {
+            try {
+                const res = await fetch(`${API_URL}/categories`);
+                const categories = await res.json();
+                const menu = document.getElementById('dynamic-menu');
+                const footerMenu = document.getElementById('footer-categories');
+                categories.forEach(c => {
+                    const activeClass = (c.id == categoryId) ? 'active' : '';
+                    menu.innerHTML += `<li class="nav-item"><a class="nav-link ${activeClass}" href="category.html?id=${c.id}">${c.name}</a></li>`;
+                    footerMenu.innerHTML += `<li><a href="category.html?id=${c.id}">${c.name}</a></li>`;
+                    if (c.id == categoryId) document.getElementById('category-title').innerText = c.name;
+                });
+            } catch (err) { console.error(err); }
+        }
+
+        // TẢI QUẢNG CÁO CỘT BÊN PHẢI (SIDEBAR)
+        async function loadPublicAds() {
+            try {
+                const res = await fetch(`${API_URL}/public/ads`);
+                const ads = await res.json();
+                const sidebarContainer = document.getElementById('ad-sidebar-container');
+                if(sidebarContainer) sidebarContainer.innerHTML = '';
+
+                ads.forEach(ad => {
+                    if (ad.position === 'sidebar' && sidebarContainer) {
+                        sidebarContainer.innerHTML += `<a href="${ad.link}" target="_blank" class="d-block mb-3"><img src="${ad.image_url}" alt="${ad.title}" class="img-fluid rounded shadow-sm" style="max-width: 100%;"></a>`;
+                    }
+                });
+            } catch (err) { console.error("Lỗi tải quảng cáo:", err); }
+        }
+
+        async function loadCategoryArticles() {
+            try {
+                await loadCategories();
+                const allRes = await fetch(`${API_URL}/articles`);
+                const allArticles = await allRes.json();
+                const published = allArticles.filter(a => a.status === 'published');
+
+                if (published.length > 0) {
+                    document.getElementById('top-trending-text').innerText = published[0].title;
+                    document.getElementById('top-trending-text').href = `detail.html?id=${published[0].id}`;
+                }
+
+                const catRes = await fetch(`${API_URL}/articles?category_id=${categoryId}`);
+                const catArticles = (await catRes.json()).filter(a => a.status === 'published');
+
+                document.getElementById('loader').classList.add('d-none');
+                document.getElementById('category-content').classList.remove('d-none');
+
+                if (catArticles.length === 0) {
+                    document.getElementById('featured-article').innerHTML = '<div class="alert alert-info text-center py-4">Chuyên mục này chưa có bài viết nào!</div>';
+                    return;
+                }
+
+                const hero = catArticles[0];
+                const heroThumb = hero.thumbnail || 'https://images.unsplash.com/photo-1495020689067-958852a7765e?auto=format&fit=crop&w=800&q=80';
+                document.getElementById('featured-article').innerHTML = `
+                    <div class="card border-0 bg-transparent">
+                        <a href="detail.html?id=${hero.id}" class="img-wrapper mb-3 shadow-sm"><img src="${heroThumb}" class="sub-hero-img"></a>
+                        <h2 class="fw-bold mb-2"><a href="detail.html?id=${hero.id}" class="news-title fs-3">${hero.title}</a></h2>
+                        <p class="summary-text mb-2">${stripHTML(hero.content)}</p>
+                        <small class="text-muted"><i class="fa-regular fa-clock me-1"></i>${new Date(hero.created_at).toLocaleDateString('vi-VN')} • ✍️ ${hero.author || 'Tòa soạn 24H'}</small>
+                    </div>
+                `;
+
+                const gridContainer = document.getElementById('articles-grid');
+                catArticles.slice(1).forEach(a => {
+                    const thumb = a.thumbnail || 'https://images.unsplash.com/photo-1495020689067-958852a7765e?auto=format&fit=crop&w=400&q=80';
+                    gridContainer.innerHTML += `
+                        <div class="col-md-6 mb-4">
+                            <div class="card h-100 border-0 bg-transparent">
+                                <a href="detail.html?id=${a.id}" class="img-wrapper mb-2 shadow-sm"><img src="${thumb}" class="grid-img"></a>
+                                <h6 class="fw-bold"><a href="detail.html?id=${a.id}" class="news-title">${a.title}</a></h6>
+                                <p class="summary-text text-muted small">${stripHTML(a.content)}</p>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                const sidebarContainer = document.getElementById('sidebar-articles');
+                published.slice(0, 5).forEach(a => {
+                    const thumb = a.thumbnail || 'https://images.unsplash.com/photo-1495020689067-958852a7765e?auto=format&fit=crop&w=200&q=80';
+                    sidebarContainer.innerHTML += `
+                        <div class="d-flex align-items-center gap-3 pb-3 border-bottom">
+                            <a href="detail.html?id=${a.id}" class="img-wrapper sidebar-img shadow-sm"><img src="${thumb}" style="height:100%; width:100%;"></a>
+                            <div>
+                                <span class="text-danger fw-bold" style="font-size: 0.7rem; text-transform: uppercase;">${a.category || 'Tin tức'}</span>
+                                <a href="detail.html?id=${a.id}" class="news-title d-block mb-1" style="font-size: 0.92rem;">${a.title}</a>
+                            </div>
+                        </div>
+                    `;
+                });
+
+            } catch (err) { console.error(err); }
+        }
+
+        checkUserLoginStatus();
+        loadCategoryArticles();
+        document.addEventListener('DOMContentLoaded', loadPublicAds);
+    </script>
+</body>
+</html>

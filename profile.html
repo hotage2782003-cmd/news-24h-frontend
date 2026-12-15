@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hồ sơ cá nhân - 24H NEWS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f8fafc; font-family: 'Segoe UI', sans-serif; }
+        .navbar-main { background-color: #c82333; }
+        .profile-header { background: white; border-radius: 12px; padding: 30px; border: 1px solid #e2e8f0; }
+        .nav-tabs .nav-link { font-weight: 700; color: #475569; }
+        .nav-tabs .nav-link.active { color: #c82333; border-bottom: 3px solid #c82333; }
+        .list-img { width: 140px; height: 95px; object-fit: cover; border-radius: 6px; }
+        .news-title { color: #1e293b; text-decoration: none; font-weight: 700; }
+        .news-title:hover { color: #c82333; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-dark navbar-main sticky-top shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-white fs-3" href="index.html">24H<span class="fw-light">NEWS</span></a>
+            <div>
+                <a href="index.html" class="btn btn-outline-light btn-sm me-2"><i class="fa-solid fa-house me-1"></i> Trang chủ</a>
+                <button class="btn btn-light btn-sm fw-bold text-danger" onclick="logout()"><i class="fa-solid fa-right-from-bracket me-1"></i> Đăng xuất</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <div class="profile-header shadow-sm mb-4 d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center fw-bold fs-2" style="width: 70px; height: 70px;" id="avatar-text">U</div>
+                <div>
+                    <h3 class="fw-bold mb-1" id="user-fullname">Đang tải...</h3>
+                    <p class="text-muted mb-0"><i class="fa-regular fa-envelope me-1"></i><span id="user-email">--</span> • <span class="badge bg-secondary">Độc giả</span></p>
+                </div>
+            </div>
+            <button class="btn btn-outline-danger btn-sm" onclick="logout()"><i class="fa-solid fa-power-off me-1"></i> Đăng xuất</button>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-header bg-white pt-3 px-4 border-bottom-0">
+                <ul class="nav nav-tabs card-header-tabs" id="profileTabs">
+                    <li class="nav-item"><button class="nav-link active" onclick="switchTab('saved')"><i class="fa-regular fa-bookmark me-2"></i>Tin đã lưu</button></li>
+                    <li class="nav-item"><button class="nav-link" onclick="switchTab('history')"><i class="fa-regular fa-clock me-2"></i>Lịch sử xem</button></li>
+                    <li class="nav-item"><button class="nav-link" onclick="switchTab('settings')"><i class="fa-solid fa-gear me-2"></i>Cài đặt tài khoản</button></li>
+                </ul>
+            </div>
+            <div class="card-body p-4">
+                
+                <!-- TAB: Danh sách bài viết (Dùng chung cho Đã lưu & Lịch sử) -->
+                <div id="tab-content-list" class="d-flex flex-column gap-3"></div>
+
+                <!-- TAB: Cài đặt tài khoản (Đổi TT & Mật khẩu) -->
+                <div id="tab-content-settings" class="d-none row">
+                    <div class="col-md-6 border-end pe-md-4">
+                        <h5 class="fw-bold mb-3 text-primary">Cập nhật Thông tin</h5>
+                        <form onsubmit="updateProfile(event)">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Họ và tên</label>
+                                <input type="text" class="form-control" id="edit_fullname" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Email liên hệ</label>
+                                <input type="email" class="form-control" id="edit_email" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 fw-bold">Lưu thay đổi</button>
+                        </form>
+                    </div>
+                    <div class="col-md-6 ps-md-4 mt-4 mt-md-0">
+                        <h5 class="fw-bold mb-3 text-danger">Đổi Mật khẩu</h5>
+                        <form onsubmit="changePassword(event)">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Mật khẩu cũ</label>
+                                <input type="password" class="form-control" id="old_password" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Mật khẩu mới</label>
+                                <input type="password" class="form-control" id="new_password" required minlength="6">
+                            </div>
+                            <button type="submit" class="btn btn-danger w-100 fw-bold">Cập nhật Mật khẩu</button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'https://news24hbackend-9ay60adl.back4.app/api';
+        let user = JSON.parse(localStorage.getItem('currentUser'));
+
+        if (!user) { alert('Vui lòng đăng nhập!'); window.location.href = 'login.html'; }
+
+        function renderUserInfo() {
+            document.getElementById('user-fullname').innerText = user.fullname;
+            document.getElementById('user-email').innerText = user.email;
+            document.getElementById('avatar-text').innerText = user.fullname.charAt(0).toUpperCase();
+            document.getElementById('edit_fullname').value = user.fullname;
+            document.getElementById('edit_email').value = user.email;
+        }
+        renderUserInfo();
+
+        function logout() { localStorage.removeItem('currentUser'); window.location.href = 'index.html'; }
+
+        function switchTab(tab) {
+            document.querySelectorAll('#profileTabs .nav-link').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-content-list').innerHTML = '';
+            
+            if (tab === 'saved') {
+                document.querySelectorAll('#profileTabs .nav-link')[0].classList.add('active');
+                document.getElementById('tab-content-settings').classList.add('d-none');
+                document.getElementById('tab-content-list').classList.remove('d-none');
+                loadSavedArticles();
+            } else if (tab === 'history') {
+                document.querySelectorAll('#profileTabs .nav-link')[1].classList.add('active');
+                document.getElementById('tab-content-settings').classList.add('d-none');
+                document.getElementById('tab-content-list').classList.remove('d-none');
+                loadViewHistory();
+            } else {
+                document.querySelectorAll('#profileTabs .nav-link')[2].classList.add('active');
+                document.getElementById('tab-content-list').classList.add('d-none');
+                document.getElementById('tab-content-settings').classList.remove('d-none');
+            }
+        }
+
+        async function loadSavedArticles() {
+            const res = await fetch(`${API_URL}/user/saved-articles/${user.id}`);
+            const articles = await res.json();
+            const container = document.getElementById('tab-content-list');
+            if (articles.length === 0) return container.innerHTML = '<div class="text-center text-muted py-5"><i class="fa-regular fa-folder-open fa-3x mb-3"></i><p>Bạn chưa lưu bài viết nào.</p></div>';
+            
+            articles.forEach(a => {
+                const thumb = a.thumbnail || 'https://images.unsplash.com/photo-1495020689067-958852a7765e?auto=format&fit=crop&w=300&q=80';
+                container.innerHTML += `
+                    <div class="d-flex align-items-center justify-content-between pb-3 border-bottom">
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="${thumb}" class="list-img"><div class="d-flex flex-column justify-content-center">
+                                <h5 class="mb-1"><a href="detail.html?id=${a.id}" class="news-title">${a.title}</a></h5>
+                                <small class="text-muted"><i class="fa-regular fa-calendar me-1"></i>Đã lưu: ${new Date(a.saved_at).toLocaleDateString('vi-VN')}</small>
+                            </div>
+                        </div>
+                        <button class="btn btn-outline-danger btn-sm" onclick="unsaveArticle(${a.id})"><i class="fa-solid fa-trash me-1"></i> Bỏ lưu</button>
+                    </div>`;
+            });
+        }
+
+        async function loadViewHistory() {
+            const res = await fetch(`${API_URL}/user/view-history/${user.id}`);
+            const articles = await res.json();
+            const container = document.getElementById('tab-content-list');
+            if (articles.length === 0) return container.innerHTML = '<div class="text-center text-muted py-5"><i class="fa-regular fa-clock fa-3x mb-3"></i><p>Chưa có lịch sử đọc tin.</p></div>';
+            
+            articles.forEach(a => {
+                const thumb = a.thumbnail || 'https://images.unsplash.com/photo-1495020689067-958852a7765e?auto=format&fit=crop&w=300&q=80';
+                container.innerHTML += `
+                    <div class="d-flex align-items-center gap-3 pb-3 border-bottom">
+                        <img src="${thumb}" class="list-img"><div class="d-flex flex-column justify-content-center">
+                            <h5 class="mb-1"><a href="detail.html?id=${a.id}" class="news-title">${a.title}</a></h5>
+                            <small class="text-muted"><i class="fa-regular fa-clock me-1"></i>Xem lúc: ${new Date(a.viewed_at).toLocaleString('vi-VN')}</small>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        async function unsaveArticle(articleId) {
+            if (!confirm('Bạn muốn bỏ lưu bài viết này?')) return;
+            await fetch(`${API_URL}/user/saved-articles`, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: user.id, article_id: articleId }) });
+            loadSavedArticles();
+        }
+
+        async function updateProfile(e) {
+            e.preventDefault();
+            const payload = { fullname: document.getElementById('edit_fullname').value, email: document.getElementById('edit_email').value };
+            try {
+                const res = await fetch(`${API_URL}/user/profile/${user.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error);
+                user.fullname = payload.fullname; user.email = payload.email;
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                renderUserInfo(); alert('Cập nhật thành công!');
+            } catch (err) { alert(err.message); }
+        }
+
+        async function changePassword(e) {
+            e.preventDefault();
+            const payload = { oldPassword: document.getElementById('old_password').value, newPassword: document.getElementById('new_password').value };
+            try {
+                const res = await fetch(`${API_URL}/user/password/${user.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error);
+                alert('Đổi mật khẩu thành công! Vui lòng đăng nhập lại.');
+                logout();
+            } catch (err) { alert(err.message); }
+        }
+
+        loadSavedArticles();
+    </script>
+</body>
+</html>

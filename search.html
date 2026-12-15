@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kết quả tìm kiếm - 24H NEWS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { --main-red: #c82333; --main-dark: #0f172a; --text-main: #1e293b; --border-color: #e2e8f0; }
+        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background-color: #f8fafc; color: var(--text-main); line-height: 1.6; }
+        .top-utility-bar { background-color: #f1f5f9; font-size: 0.82rem; padding: 6px 0; border-bottom: 1px solid var(--border-color); }
+        .ticker-badge { background-color: var(--main-red); color: #fff; font-weight: 700; font-size: 0.7rem; padding: 3px 8px; border-radius: 3px; }
+        .navbar-main { background-color: var(--main-red); z-index: 1030; }
+        .navbar-brand { font-size: 2.1rem; font-weight: 900; letter-spacing: -1px; }
+        .nav-link { font-weight: 700; text-transform: uppercase; font-size: 0.88rem; padding: 12px 14px !important; color: rgba(255,255,255,0.92) !important; transition: all 0.2s; }
+        .nav-link:hover, .nav-link.active { color: #fde047 !important; background-color: rgba(0,0,0,0.12); border-radius: 4px; }
+        .news-title { font-weight: 700; color: var(--text-main); text-decoration: none; line-height: 1.4; transition: color 0.2s; }
+        .news-title:hover { color: var(--main-red); }
+        .category-badge { font-size: 0.68rem; text-transform: uppercase; font-weight: 800; padding: 3px 8px; background-color: var(--main-red); color: white; border-radius: 3px; display: inline-block; margin-bottom: 6px; }
+        .summary-text { color: #475569; font-size: 0.93rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .search-img-wrapper { width: 220px; height: 145px; flex-shrink: 0; overflow: hidden; border-radius: 8px; display: block; position: relative; background-color: #e2e8f0; }
+        .search-img-wrapper img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+        .search-img-wrapper:hover img { transform: scale(1.05); }
+        .sidebar-img { width: 90px; height: 70px; object-fit: cover; border-radius: 4px; flex-shrink: 0; }
+        .section-header { position: relative; border-bottom: 2px solid var(--border-color); padding-bottom: 10px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; }
+        .section-header h3 { font-weight: 800; text-transform: uppercase; font-size: 1.25rem; margin: 0; color: var(--main-dark); position: relative; }
+        .section-header h3::after { content: ''; position: absolute; left: 0; bottom: -12px; width: 50px; height: 3px; background-color: var(--main-red); }
+        footer { background-color: var(--main-dark); color: #94a3b8; padding: 60px 0 20px; font-size: 0.9rem; margin-top: 60px; }
+        footer h5 { color: white; font-weight: 800; font-size: 1rem; text-transform: uppercase; margin-bottom: 20px; position: relative; padding-bottom: 8px; }
+        footer h5::after { content: ''; position: absolute; left: 0; bottom: 0; width: 30px; height: 2px; background-color: var(--main-red); }
+        footer a { color: #94a3b8; text-decoration: none; transition: color 0.2s; }
+        footer a:hover { color: white; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. TOP UTILITY BAR -->
+    <div class="top-utility-bar d-none d-lg-block">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-3">
+                <span><i class="fa-regular fa-calendar-days me-1 text-danger"></i> <span id="current-date">--/--/----</span></span>
+                <span class="text-muted">|</span>
+                <span><i class="fa-solid fa-location-dot me-1 text-danger"></i> Hà Nội 28°C</span>
+            </div>
+            <div class="d-flex align-items-center gap-2 overflow-hidden" style="max-width: 45%;">
+                <span class="ticker-badge">TIN NÓNG</span>
+                <a href="#" class="text-dark text-decoration-none text-truncate fw-semibold" id="top-trending-text">Đang tải dòng tin tức mới nhất...</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. MAIN NAVBAR (Tích hợp Đăng nhập) -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-main sticky-top shadow">
+        <div class="container">
+            <a class="navbar-brand text-white" href="index.html">24H<span style="font-weight: 300;">NEWS</span></a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0" id="dynamic-menu">
+                    <li class="nav-item"><a class="nav-link" href="index.html"><i class="fa-solid fa-house"></i></a></li>
+                </ul>
+                <form class="d-flex" onsubmit="handleMenuSearch(event)">
+                    <div class="input-group">
+                        <input class="form-control form-control-sm border-0" type="search" placeholder="Tìm kiếm tin tức..." id="search-input">
+                        <button class="btn btn-dark btn-sm px-3" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    </div>
+                </form>
+                <!-- KHU VỰC ĐĂNG NHẬP -->
+                <div class="d-flex align-items-center ms-lg-3 mt-2 mt-lg-0" id="user-menu-action">
+                    <a href="login.html" class="btn btn-outline-light btn-sm fw-bold"><i class="fa-solid fa-user me-1"></i> Đăng nhập</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 3. MAIN SEARCH CONTENT -->
+    <div class="container my-4">
+        <div class="section-header"><h3>KẾT QUẢ TÌM KIẾM</h3></div>
+
+        <div class="bg-white p-3 rounded-3 border mb-4 shadow-sm">
+            <form class="row g-2 align-items-center" onsubmit="handlePageSearch(event)">
+                <div class="col-md-9">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                        <input type="text" class="form-control border-start-0" id="search-page-input" placeholder="Nhập từ khóa cần tìm...">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-danger w-100 fw-bold"><i class="fa-solid fa-search me-1"></i> Tìm kiếm lại</button>
+                </div>
+            </form>
+            <div class="mt-2 text-muted small" id="search-summary-text">Đang tìm kiếm...</div>
+        </div>
+
+        <div id="loader" class="text-center py-5">
+            <div class="spinner-border text-danger"></div>
+            <p class="mt-2 text-muted fw-bold">Đang tra cứu dữ liệu bài viết...</p>
+        </div>
+
+        <div class="row d-none" id="search-wrapper">
+            <div class="col-lg-8 mb-4">
+                <div id="search-results-list" class="d-flex flex-column gap-3"></div>
+            </div>
+            <div class="col-lg-4 mb-4">
+                <div class="sticky-top" style="top: 110px;">
+                    <div class="border-bottom border-2 border-danger pb-2 mb-3">
+                        <h5 class="fw-bold text-uppercase m-0">Tin Mới Nhất</h5>
+                    </div>
+                    <div id="sidebar-latest-news" class="d-flex flex-column gap-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. FOOTER -->
+    <footer>
+        <div class="container">
+            <div class="row mb-4">
+                <div class="col-lg-4 mb-4">
+                    <h3 class="text-white fw-bold mb-3">24H<span style="font-weight: 300;">NEWS</span></h3>
+                    <p class="pe-lg-3">Hệ thống Xuất bản và Quản trị Nội dung Tin tức số chuyên nghiệp.</p>
+                </div>
+                <div class="col-lg-2 col-6 mb-4">
+                    <h5>Chuyên Mục</h5>
+                    <ul class="list-unstyled d-flex flex-column gap-2" id="footer-categories"></ul>
+                </div>
+                <div class="col-lg-2 col-6 mb-4">
+                    <h5>Thông Tin</h5>
+                    <ul class="list-unstyled d-flex flex-column gap-2">
+                        <li><a href="#">Giới thiệu tòa soạn</a></li>
+                        <li><a href="#">Bảng giá quảng cáo</a></li>
+                        <li><a href="#">Chính sách bảo mật</a></li>
+                        <li><a href="#">Điều khoản sử dụng</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4 mb-4">
+                    <h5>Tòa Soạn & Liên Hệ</h5>
+                    <p class="mb-2"><i class="fa-solid fa-location-dot me-2 text-danger"></i> Tầng 5, Tòa nhà Báo chí, Xuân Đỉnh, Bắc Từ Liêm, Hà Nội</p>
+                    <p class="mb-2"><i class="fa-solid fa-phone me-2 text-danger"></i> Đường dây nóng: 0123.456.789</p>
+                    <p class="mb-0"><i class="fa-solid fa-envelope me-2 text-danger"></i> Email: toasoan@24hnews.vn</p>
+                </div>
+            </div>
+            <div class="border-top border-secondary pt-4 text-center">
+                <p class="mb-1 fw-semibold text-white">ĐỒ ÁN TỐT NGHIỆP CỬ NHÂN CÔNG NGHỆ THÔNG TIN</p>
+                <p class="mb-0 text-muted" style="font-size: 0.8rem;">Đề tài: Xây dựng hệ thống xuất bản và quản trị nội dung tin tức số cho trang thông tin điện tử 24h</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const API_URL = 'https://news24hbackend-9ay60adl.back4.app/api';
+        const urlParams = new URLSearchParams(window.location.search);
+        const searchQuery = urlParams.get('q') || '';
+
+        document.getElementById('current-date').innerText = new Date().toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+        function stripHTML(html) { let doc = new DOMParser().parseFromString(html || "", 'text/html'); return doc.body.textContent || ""; }
+
+        function checkUserLoginStatus() {
+            const user = JSON.parse(localStorage.getItem('currentUser')) || JSON.parse(localStorage.getItem('cmsUser'));
+            const actionContainer = document.getElementById('user-menu-action');
+            if (user && actionContainer) {
+                const targetPage = user.role === 'reader' ? 'profile.html' : 'admin.html';
+                actionContainer.innerHTML = `
+                    <a href="${targetPage}" class="text-white fw-bold text-decoration-none me-3" style="font-size: 0.9rem;">
+                        <i class="fa-solid fa-circle-user text-warning me-1"></i> ${user.fullname}
+                    </a>
+                    <button onclick="logoutUser()" class="btn btn-light btn-sm fw-bold text-danger py-1 px-2" style="font-size: 0.8rem;">Đăng xuất</button>
+                `;
+            }
+        }
+
+        function logoutUser() {
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('cmsUser');
+            window.location.reload();
+        }
+
+        function handleMenuSearch(e) {
+            e.preventDefault();
+            const q = document.getElementById('search-input').value.trim();
+            if (q) window.location.href = `search.html?q=${encodeURIComponent(q)}`;
+        }
+
+        function handlePageSearch(e) {
+            e.preventDefault();
+            const q = document.getElementById('search-page-input').value.trim();
+            if (q) window.location.href = `search.html?q=${encodeURIComponent(q)}`;
+        }
+
+        async function loadCategories() {
+            try {
+                const res = await fetch(`${API_URL}/categories`);
+                const categories = await res.json();
+                const menu = document.getElementById('dynamic-menu');
+                const footerMenu = document.getElementById('footer-categories');
+                categories.forEach(c => {
+                    menu.innerHTML += `<li class="nav-item"><a class="nav-link" href="category.html?id=${c.id}">${c.name}</a></li>`;
+                    footerMenu.innerHTML += `<li><a href="category.html?id=${c.id}">${c.name}</a></li>`;
+                });
+            } catch (err) { console.error(err); }
+        }
+
+        async function executeSearch() {
+            document.getElementById('search-input').value = searchQuery;
+            document.getElementById('search-page-input').value = searchQuery;
+
+            try {
+                await loadCategories();
+
+                const allRes = await fetch(`${API_URL}/articles`);
+                const allArticles = await allRes.json();
+                const published = allArticles.filter(a => a.status === 'published');
+
+                if (published.length > 0) {
+                    document.getElementById('top-trending-text').innerText = published[0].title;
+                    document.getElementById('top-trending-text').href = `detail.html?id=${published[0].id}`;
+                }
+
+                const sidebarContainer = document.getElementById('sidebar-latest-news');
+                published.slice(0, 5).forEach(a => {
+                    const thumb = a.thumbnail || 'https://images.unsplash.com/photo-1495020689067-958852a7765e?auto=format&fit=crop&w=200&q=80';
+                    sidebarContainer.innerHTML += `
+                        <div class="d-flex align-items-center gap-3 pb-3 border-bottom">
+                            <a href="detail.html?id=${a.id}"><img src="${thumb}" class="sidebar-img shadow-sm"></a>
+                            <div>
+                                <span class="text-danger fw-bold" style="font-size: 0.65rem; text-transform: uppercase;">${a.category || 'Tin tức'}</span>
+                                <a href="detail.html?id=${a.id}" class="news-title d-block mb-1" style="font-size: 0.9rem;">${a.title}</a>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                const searchRes = await fetch(`${API_URL}/articles?q=${encodeURIComponent(searchQuery)}`);
+                const searchResults = (await searchRes.json()).filter(a => a.status === 'published');
+
+                document.getElementById('loader').classList.add('d-none');
+                document.getElementById('search-wrapper').classList.remove('d-none');
+
+                const summaryText = document.getElementById('search-summary-text');
+                const resultsContainer = document.getElementById('search-results-list');
+
+                if (!searchQuery) {
+                    summaryText.innerHTML = `Vui lòng nhập từ khóa vào ô tìm kiếm ở trên.`;
+                    resultsContainer.innerHTML = '<div class="alert alert-warning text-center py-4">Chưa nhập từ khóa tìm kiếm!</div>';
+                    return;
+                }
+
+                summaryText.innerHTML = `Tìm thấy <strong>${searchResults.length}</strong> kết quả phù hợp cho từ khóa "<strong class="text-danger">${searchQuery}</strong>"`;
+
+                if (searchResults.length === 0) {
+                    resultsContainer.innerHTML = `
+                        <div class="alert alert-light border text-center py-5 shadow-sm rounded-3">
+                            <i class="fa-solid fa-magnifying-glass-minus fa-3x text-muted mb-3"></i>
+                            <h5 class="fw-bold">Không tìm thấy bài viết nào!</h5>
+                            <p class="text-muted mb-0">Thử tìm kiếm với các từ khóa ngắn hơn hoặc kiểm tra lỗi chính tả.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                searchResults.forEach(article => {
+                    const thumb = article.thumbnail || 'https://images.unsplash.com/photo-1495020689067-958852a7765e?auto=format&fit=crop&w=400&q=80';
+                    resultsContainer.innerHTML += `
+                        <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+                            <div class="card-body p-3 d-flex flex-column flex-md-row gap-3 align-items-start">
+                                <a href="detail.html?id=${article.id}" class="search-img-wrapper shadow-sm">
+                                    <img src="${thumb}" alt="${article.title}">
+                                </a>
+                                <div class="d-flex flex-column justify-content-between h-100">
+                                    <div>
+                                        <span class="category-badge mb-1">${article.category || 'Tin tức'}</span>
+                                        <h4 class="fw-bold mb-2"><a href="detail.html?id=${article.id}" class="news-title fs-5">${article.title}</a></h4>
+                                        <p class="summary-text text-muted mb-2">${stripHTML(article.content)}</p>
+                                    </div>
+                                    <small class="text-muted"><i class="fa-regular fa-clock me-1"></i>${new Date(article.created_at).toLocaleDateString('vi-VN')} • ✍️ ${article.author || 'Tòa soạn 24H'}</small>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            } catch (err) { console.error(err); }
+        }
+
+        checkUserLoginStatus();
+        executeSearch();
+    </script>
+</body>
+</html>
