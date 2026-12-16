@@ -1,24 +1,86 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hệ thống Quản trị CMS - 24H NEWS</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.ckeditor.com/4.22.1/standard/ckeditor.js"></script>
+    
+    <!-- LINK THƯ VIỆN CKEDITOR 5 VÀ CHART.JS -->
+    <script src="https://cdn.ckeditor.com/ckeditor5/39.0.2/classic/ckeditor.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
-        :root { --sidebar-width: 260px; --main-red: #c82333; }
-        body { font-family: 'Segoe UI', system-ui, sans-serif; background-color: #f8fafc; }
-        #sidebar { width: var(--sidebar-width); height: 100vh; position: fixed; top: 0; left: 0; background-color: #0f172a; color: white; transition: all 0.3s; z-index: 1000; }
-        #sidebar .nav-link { color: #94a3b8; font-weight: 600; padding: 12px 20px; border-radius: 8px; margin: 4px 12px; }
-        #sidebar .nav-link:hover, #sidebar .nav-link.active { color: white; background-color: rgba(255,255,255,0.1); }
-        #sidebar .nav-link.active { background-color: var(--main-red); }
-        #content { margin-left: var(--sidebar-width); padding: 30px; }
-        .card-dash { border: none; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); background: white;}
+        :root {
+            --sidebar-width: 260px;
+            --main-red: #c82333;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: #f8fafc;
+        }
+
+        #sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background-color: #0f172a;
+            color: white;
+            transition: all 0.3s;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        #sidebar .nav-link {
+            color: #94a3b8;
+            font-weight: 600;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin: 4px 12px;
+        }
+
+        #sidebar .nav-link:hover,
+        #sidebar .nav-link.active {
+            color: white;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        #sidebar .nav-link.active {
+            background-color: var(--main-red);
+        }
+
+        #content {
+            margin-left: var(--sidebar-width);
+            padding: 30px;
+        }
+
+        .card-dash {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            background: white;
+        }
+
+        .ck-editor__editable_inline {
+            min-height: 300px;
+        }
+
+        .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; }
+        .media-item { position: relative; border-radius: 8px; overflow: hidden; cursor: pointer; border: 2px solid transparent; transition: 0.2s;}
+        .media-item:hover { border-color: var(--main-red); transform: scale(1.02); }
+        .media-item img { width: 100%; height: 150px; object-fit: cover; }
+        
+        #preview-frame { transition: all 0.3s ease; margin: 0 auto; box-shadow: 0 0 20px rgba(0,0,0,0.1); }
+        .preview-mobile { width: 375px; height: 750px; border-radius: 30px; border: 12px solid #1e293b; overflow-y: auto; }
+        .preview-desktop { width: 100%; height: 750px; border-radius: 8px; border: 1px solid #ccc; overflow-y: auto; }
     </style>
 </head>
+
 <body>
 
     <!-- SIDEBAR MENU -->
@@ -29,39 +91,105 @@
                 <small class="text-muted">Cổng Quản trị Tòa soạn</small>
             </div>
             <ul class="nav nav-pills flex-column">
-                <li class="nav-item">
-                    <a class="nav-link active" href="#" onclick="showSection('articles-section', this)"><i class="fa-solid fa-newspaper me-2"></i> Quản lý Bài viết</a>
+                <li class="nav-item admin-only">
+                    <a class="nav-link" href="#" onclick="showSection('dashboard-section', this); loadDashboard();"><i
+                            class="fa-solid fa-chart-pie me-2"></i> Báo cáo & Thống kê</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#" onclick="showSection('categories-section', this); loadCategoriesAdmin();"><i class="fa-solid fa-list me-2"></i> Quản lý Chuyên mục</a>
-                </li>
-                <li class="nav-item" id="menu-users">
-                    <a class="nav-link" href="#" onclick="showSection('users-section', this); loadUsersAdmin();"><i class="fa-solid fa-users-gear me-2"></i> Quản lý Nhân sự</a>
+                    <a class="nav-link active" href="#" onclick="showSection('articles-section', this); loadArticles();"><i
+                            class="fa-solid fa-newspaper me-2"></i> Quản lý Bài viết</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#" onclick="showSection('feedbacks-section', this); loadAdminFeedbacks();"><i class="fa-solid fa-envelope-open-text me-2"></i> Hòm thư & Vi phạm</a>
+                    <a class="nav-link" href="#" onclick="showSection('media-section', this); loadMediaLibrary();"><i class="fa-solid fa-images me-2"></i> Thư viện Media</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#"
+                        onclick="showSection('categories-section', this); loadCategoriesAdmin();"><i
+                            class="fa-solid fa-list me-2"></i> Quản lý Chuyên mục</a>
+                </li>
+                <li class="nav-item admin-only">
+                    <a class="nav-link" href="#" onclick="showSection('ads-section', this); loadAds();"><i class="fa-solid fa-bullhorn me-2"></i> Quản lý Quảng cáo</a>
+                </li>
+                <li class="nav-item admin-only" id="menu-users">
+                    <a class="nav-link" href="#" onclick="showSection('users-section', this); loadUsersAdmin();"><i
+                            class="fa-solid fa-users-gear me-2"></i> Quản lý Nhân sự</a>
+                </li>
+                <li class="nav-item admin-only">
+                    <a class="nav-link" href="#"
+                        onclick="showSection('feedbacks-section', this); loadAdminFeedbacks();"><i
+                            class="fa-solid fa-envelope-open-text me-2"></i> Hòm thư & Vi phạm</a>
+                </li>
+                <li class="nav-item admin-only">
+                    <a class="nav-link" href="#" onclick="showSection('logs-section', this); loadLogs();"><i class="fa-solid fa-clock-rotate-left me-2"></i> Nhật ký hoạt động</a>
                 </li>
             </ul>
         </div>
 
-        <div class="border-top border-secondary pt-3">
+        <div class="border-top border-secondary pt-3 mt-3">
             <div class="d-flex align-items-center justify-content-between">
                 <div>
                     <h6 class="m-0 fw-bold text-white" id="cms-user-name">Đang tải...</h6>
                     <small class="text-warning fw-semibold" id="cms-user-role">Role</small>
                 </div>
-                <button class="btn btn-outline-light btn-sm" onclick="logoutCMS()"><i class="fa-solid fa-right-from-bracket"></i></button>
+                <button class="btn btn-outline-light btn-sm" onclick="logoutCMS()"><i
+                        class="fa-solid fa-right-from-bracket"></i></button>
             </div>
         </div>
     </div>
 
     <!-- MAIN CONTENT -->
     <div id="content">
+
+        <!-- 0. SECTION DASHBOARD THỐNG KÊ -->
+        <div id="dashboard-section" class="d-none">
+            <h3 class="fw-bold mb-4">Bảng Thống kê & Số liệu Tòa soạn</h3>
+            
+            <div class="row g-4 mb-4">
+                <div class="col-md-5">
+                    <div class="card card-dash p-3 h-100 text-center">
+                        <h5 class="fw-bold text-muted mb-3">Tỷ trọng Bài viết theo Trạng thái</h5>
+                        <div style="height: 250px; margin: 0 auto;"><canvas id="articleStatusChart"></canvas></div>
+                    </div>
+                </div>
+                <div class="col-md-7">
+                    <div class="card card-dash p-3 h-100">
+                        <h5 class="fw-bold text-muted mb-3"><i class="fa-solid fa-fire text-danger"></i> Năng suất Biên tập viên</h5>
+                        <table class="table table-sm table-hover align-middle">
+                            <thead class="table-light"><tr><th>Biên tập viên</th><th class="text-end">Số bài đã viết/duyệt</th></tr></thead>
+                            <tbody id="dash-editor-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-8">
+                    <div class="card card-dash p-3">
+                        <h5 class="fw-bold text-muted mb-3"><i class="fa-solid fa-trophy text-warning"></i> Top 5 Bài viết nhiều Lượt xem nhất</h5>
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light"><tr><th>ID</th><th>Tiêu đề bài viết</th><th class="text-end">Lượt xem</th></tr></thead>
+                            <tbody id="dash-top-articles-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card card-dash p-3">
+                        <h5 class="fw-bold text-muted mb-3"><i class="fa-solid fa-layer-group text-primary"></i> Chuyên mục Hot</h5>
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light"><tr><th>Tên Chuyên mục</th><th class="text-end">Số bài</th></tr></thead>
+                            <tbody id="dash-top-categories-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- 1. SECTION BÀI VIẾT -->
         <div id="articles-section">
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h3 class="fw-bold m-0">Danh sách Bài viết</h3>
-                <button class="btn btn-danger fw-bold" onclick="openArticleModal()"><i class="fa-solid fa-plus me-1"></i> Soạn bài viết mới</button>
+                <button class="btn btn-danger fw-bold" onclick="openArticleModal()"><i
+                        class="fa-solid fa-plus me-1"></i> Soạn bài viết mới</button>
             </div>
 
             <div class="card card-dash p-3 mb-4">
@@ -73,8 +201,9 @@
                                 <th>Tiêu đề bài viết</th>
                                 <th>Chuyên mục</th>
                                 <th>Tác giả</th>
+                                <th>Lượt xem</th>
                                 <th>Trạng thái</th>
-                                <th>Ngày tạo</th>
+                                <th>Ngày tạo/Hẹn giờ</th>
                                 <th class="text-center">Thao tác</th>
                             </tr>
                         </thead>
@@ -84,18 +213,62 @@
             </div>
         </div>
 
+        <!-- 1.1 THƯ VIỆN MEDIA -->
+        <div id="media-section" class="d-none">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="fw-bold m-0">Thư viện Ảnh & Video</h3>
+                <div>
+                    <input type="file" id="media-upload-input" class="d-none" accept="image/*" onchange="uploadMediaDirectly(this)">
+                    <button class="btn btn-primary fw-bold" onclick="document.getElementById('media-upload-input').click()"><i class="fa-solid fa-upload me-1"></i> Tải ảnh lên</button>
+                </div>
+            </div>
+            <div class="card card-dash p-4">
+                <div class="media-grid" id="media-library-grid">
+                    <!-- Ảnh sẽ được nạp vào đây -->
+                </div>
+            </div>
+        </div>
+
         <!-- 2. SECTION CHUYÊN MỤC -->
         <div id="categories-section" class="d-none">
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h3 class="fw-bold m-0">Quản lý Chuyên mục Tin tức</h3>
-                <button class="btn btn-success fw-bold" onclick="openCategoryModal()"><i class="fa-solid fa-folder-plus me-1"></i> Thêm Chuyên mục</button>
+                <button class="btn btn-success fw-bold" onclick="openCategoryModal()"><i
+                        class="fa-solid fa-folder-plus me-1"></i> Thêm Chuyên mục</button>
             </div>
             <div class="card card-dash p-3">
                 <table class="table table-hover align-middle">
                     <thead class="table-light">
-                        <tr><th>ID</th><th>Tên Chuyên mục</th><th>Đường dẫn Slug</th><th class="text-center">Thao tác</th></tr>
+                        <tr>
+                            <th>ID</th>
+                            <th>Tên Chuyên mục</th>
+                            <th>Đường dẫn Slug</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
                     </thead>
                     <tbody id="categories-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TÍNH NĂNG MỚI: QUẢN LÝ QUẢNG CÁO -->
+        <div id="ads-section" class="d-none">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="fw-bold m-0">Quản lý Vị trí Quảng cáo (Ads)</h3>
+                <button class="btn btn-primary fw-bold" onclick="new bootstrap.Modal(document.getElementById('adModal')).show();"><i class="fa-solid fa-plus me-1"></i> Thêm Banner</button>
+            </div>
+            <div class="card card-dash p-3">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Banner</th>
+                            <th>Tên Chiến dịch</th>
+                            <th>Vị trí hiển thị</th>
+                            <th>Trạng thái</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ads-table-body"></tbody>
                 </table>
             </div>
         </div>
@@ -104,12 +277,20 @@
         <div id="users-section" class="d-none">
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h3 class="fw-bold m-0">Quản lý Tài khoản Nhân sự Tòa soạn</h3>
-                <button class="btn btn-primary fw-bold" onclick="openUserModal()"><i class="fa-solid fa-user-plus me-1"></i> Cấp tài khoản BTV</button>
+                <button class="btn btn-primary fw-bold" onclick="openUserModal()"><i
+                        class="fa-solid fa-user-plus me-1"></i> Cấp tài khoản BTV</button>
             </div>
             <div class="card card-dash p-3">
                 <table class="table table-hover align-middle">
                     <thead class="table-light">
-                        <tr><th>ID</th><th>Họ và tên</th><th>Tên đăng nhập</th><th>Email</th><th>Quyền hạn</th><th class="text-center">Thao tác</th></tr>
+                        <tr>
+                            <th>ID</th>
+                            <th>Họ và tên</th>
+                            <th>Tên đăng nhập</th>
+                            <th>Email</th>
+                            <th>Quyền hạn</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
                     </thead>
                     <tbody id="users-table-body"></tbody>
                 </table>
@@ -119,17 +300,24 @@
         <!-- 4. SECTION HÒM THƯ -->
         <div id="feedbacks-section" class="d-none">
             <h3 class="fw-bold mb-4">Hòm thư Tòa soạn & Quản lý Vi phạm</h3>
-            
             <ul class="nav nav-tabs mb-3" id="feedbackTabs">
-                <li class="nav-item"><button class="nav-link active fw-bold" onclick="switchFeedbackTab('tab-feedbacks', this)">Phản hồi & Đóng góp</button></li>
-                <li class="nav-item"><button class="nav-link text-danger fw-bold" onclick="switchFeedbackTab('tab-reports', this)">Bình luận bị Báo xấu</button></li>
+                <li class="nav-item"><button class="nav-link active fw-bold"
+                        onclick="switchFeedbackTab('tab-feedbacks', this)">Phản hồi & Đóng góp</button></li>
+                <li class="nav-item"><button class="nav-link text-danger fw-bold"
+                        onclick="switchFeedbackTab('tab-reports', this)">Bình luận bị Báo xấu</button></li>
             </ul>
 
             <div id="tab-feedbacks">
                 <div class="table-responsive bg-white rounded-3 shadow-sm p-3">
                     <table class="table table-hover align-middle">
                         <thead class="table-light">
-                            <tr><th>Ngày gửi</th><th>Người gửi</th><th>Loại</th><th>Nội dung</th><th>Bài viết liên quan</th></tr>
+                            <tr>
+                                <th>Ngày gửi</th>
+                                <th>Người gửi</th>
+                                <th>Loại</th>
+                                <th>Nội dung</th>
+                                <th>Bài viết liên quan</th>
+                            </tr>
                         </thead>
                         <tbody id="feedback-table-body"></tbody>
                     </table>
@@ -140,20 +328,47 @@
                 <div class="table-responsive bg-white rounded-3 shadow-sm p-3 border-danger border-top border-3">
                     <table class="table table-hover align-middle">
                         <thead class="table-light">
-                            <tr><th>Lượt Báo xấu</th><th>Người bình luận</th><th>Nội dung vi phạm</th><th>Bài viết</th><th>Thao tác</th></tr>
+                            <tr>
+                                <th>Lượt Báo xấu</th>
+                                <th>Người bình luận</th>
+                                <th>Nội dung vi phạm</th>
+                                <th>Bài viết</th>
+                                <th>Thao tác</th>
+                            </tr>
                         </thead>
                         <tbody id="reported-comments-body"></tbody>
                     </table>
                 </div>
             </div>
         </div>
+        
+        <!-- TÍNH NĂNG MỚI: NHẬT KÝ HOẠT ĐỘNG (LOGS) -->
+        <div id="logs-section" class="d-none">
+            <h3 class="fw-bold mb-4">Nhật ký Hoạt động Hệ thống (Audit Logs)</h3>
+            <div class="card card-dash p-3">
+                <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
+                    <table class="table table-hover align-middle table-sm">
+                        <thead class="table-light" style="position: sticky; top: 0;">
+                            <tr>
+                                <th>Thời gian</th>
+                                <th>Tài khoản</th>
+                                <th>Hành động</th>
+                                <th>Đối tượng tác động (Tiêu đề/ID)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logs-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
     </div>
 
     <!-- CÁC MODALS -->
-    
+
     <!-- Modal Soạn Bài -->
     <div class="modal fade" id="articleModal" data-bs-backdrop="static" tabindex="-1">
-        <div class="modal-dialog modal-lg">
+        <div class="modal-dialog modal-xl">
             <div class="modal-content">
                 <div class="modal-header bg-dark text-white">
                     <h5 class="modal-title fw-bold" id="artModalTitle">Soạn thảo Bài viết mới</h5>
@@ -175,25 +390,43 @@
                                 <label class="form-label fw-bold">Trạng thái xuất bản</label>
                                 <select class="form-select" id="art_status">
                                     <option value="pending">Chờ kiểm duyệt</option>
-                                    <option value="published">Đã xuất bản (Duyệt ngay)</option>
+                                    <option value="published" class="admin-only">Đã xuất bản (Duyệt ngay)</option>
+                                    <option value="scheduled" class="admin-only fw-bold text-primary">Đã duyệt & Hẹn đăng</option>
                                     <option value="draft">Bản nháp</option>
                                 </select>
+                                <div class="mt-2 p-2 border rounded bg-light border-primary">
+                                    <div class="form-check form-switch mb-1">
+                                        <input class="form-check-input" type="checkbox" id="enable_schedule" onchange="toggleScheduledDate()">
+                                        <label class="form-check-label fw-bold text-primary" for="enable_schedule"> BTV Đề xuất Giờ đăng</label>
+                                    </div>
+                                    <div id="scheduled_date_container" class="d-none">
+                                        <input type="datetime-local" class="form-control border-primary" id="art_scheduled_at">
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label fw-bold">Ảnh bìa / Thumbnail (URL)</label>
-                            <div class="input-group">
-                                <input type="url" class="form-control" id="art_thumbnail" placeholder="https://example.com/image.jpg" oninput="previewThumbnail(this.value)">
+                            <label class="form-label fw-bold">Ảnh bìa / Thumbnail</label>
+                            <div class="row g-2">
+                                <div class="col-md-5">
+                                    <input type="url" class="form-control" id="art_thumbnail_url" placeholder="Dán link ảnh vào đây..." oninput="previewThumbnailUrl(this.value)">
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="file" class="form-control" id="art_thumbnail_file" accept="image/*" onchange="previewThumbnailFile(this)">
+                                </div>
+                                <div class="col-md-3">
+                                    <button type="button" class="btn btn-outline-secondary w-100" onclick="openMediaModal()"><i class="fa-solid fa-images"></i> Thư viện</button>
+                                </div>
                             </div>
-                            <div class="mt-2" id="thumb-preview-container"></div>
+                            <div class="mt-2 text-center" id="thumb-preview-container"></div>
                         </div>
                         <div class="mb-3">
                             <label class="form-label fw-bold">Nội dung chi tiết</label>
                             <textarea id="art_content" name="art_content"></textarea>
                         </div>
-                        <div class="text-end">
-                            <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal">Hủy</button>
-                            <button type="submit" class="btn btn-danger fw-bold">LƯU BÀI VIẾT</button>
+                        <div class="text-end border-top pt-3">
+                            <button type="button" class="btn btn-info text-white me-2 fw-bold" onclick="previewArticle()"><i class="fa-solid fa-eye"></i> Xem trước bài</button>
+                            <button type="submit" class="btn btn-danger fw-bold"><i class="fa-solid fa-floppy-disk"></i> LƯU BÀI VIẾT</button>
                         </div>
                     </form>
                 </div>
@@ -201,90 +434,79 @@
         </div>
     </div>
 
-    <!-- Modal Chuyên mục -->
-    <div class="modal fade" id="categoryModal" tabindex="-1">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header bg-success text-white">
-                    <h5 class="modal-title fw-bold">Thêm Chuyên mục</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <form onsubmit="saveCategory(event)">
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Tên Chuyên mục</label>
-                            <input type="text" class="form-control" id="cat_name" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Đường dẫn (Slug)</label>
-                            <input type="text" class="form-control" id="cat_slug" placeholder="vd: the-thao">
-                        </div>
-                        <button type="submit" class="btn btn-success w-100 fw-bold">LƯU CHUYÊN MỤC</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal Cấp tài khoản Nhân sự -->
-    <div class="modal fade" id="userModal" tabindex="-1">
+    <!-- Modal Thêm Quảng cáo (MỚI) -->
+    <div class="modal fade" id="adModal" tabindex="-1">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header bg-primary text-white">
-                    <h5 class="modal-title fw-bold">Cấp Tài khoản Nhân sự</h5>
+                    <h5 class="modal-title fw-bold">Thêm Banner Quảng cáo</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <form onsubmit="saveUser(event)">
+                    <form onsubmit="saveAd(event)">
                         <div class="mb-3">
-                            <label class="form-label fw-bold">Họ và tên</label>
-                            <input type="text" class="form-control" id="u_fullname" required>
+                            <label class="fw-bold">Tên Chiến dịch</label>
+                            <input type="text" class="form-control" id="ad_title" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label fw-bold">Email</label>
-                            <input type="email" class="form-control" id="u_email" required>
+                            <label class="fw-bold">Link Ảnh Banner (URL)</label>
+                            <input type="url" class="form-control" id="ad_image" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label fw-bold">Tên đăng nhập</label>
-                            <input type="text" class="form-control" id="u_username" required>
+                            <label class="fw-bold">Đường dẫn khi click (URL)</label>
+                            <input type="url" class="form-control" id="ad_link" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label fw-bold">Mật khẩu</label>
-                            <input type="password" class="form-control" id="u_password" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Chức vụ (Quyền)</label>
-                            <select class="form-select" id="u_role">
-                                <option value="editor">Biên tập viên</option>
-                                <option value="admin">Tổng biên tập (Admin)</option>
+                            <label class="fw-bold">Vị trí hiển thị</label>
+                            <select class="form-select" id="ad_pos">
+                                <option value="home">Trang chủ (Top/Giữa)</option>
+                                <option value="sidebar">Cột bên phải (Sidebar)</option>
+                                <option value="in_article">Nội dung Bài viết</option>
                             </select>
                         </div>
-                        <button type="submit" class="btn btn-primary w-100 fw-bold">TẠO TÀI KHOẢN</button>
+                        <button type="submit" class="btn btn-primary w-100 fw-bold">LƯU QUẢNG CÁO</button>
                     </form>
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- Các Modals Khác -->
+    <div class="modal fade" id="mediaSelectModal" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content"><div class="modal-header bg-secondary text-white"><h5 class="modal-title fw-bold">Chọn ảnh từ Thư viện</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="media-grid" id="modal-media-grid"></div></div></div></div></div>
+    <div class="modal fade" id="previewModal" tabindex="-1"><div class="modal-dialog modal-xl"><div class="modal-content bg-light"><div class="modal-header bg-dark text-white"><h5 class="modal-title fw-bold"><i class="fa-solid fa-eye"></i> Xem trước</h5><div class="ms-auto me-3"><button class="btn btn-sm btn-outline-light me-1" onclick="switchPreview('desktop')">Desktop</button><button class="btn btn-sm btn-outline-light" onclick="switchPreview('mobile')">Mobile</button></div><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body p-4 text-center"><div id="preview-frame" class="preview-desktop bg-white p-4 text-start"></div></div></div></div></div>
+    <div class="modal fade" id="categoryModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header bg-success text-white"><h5 class="modal-title fw-bold">Thêm Chuyên mục</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><form onsubmit="saveCategory(event)"><div class="mb-3"><label class="form-label fw-bold">Tên Chuyên mục</label><input type="text" class="form-control" id="cat_name" required></div><div class="mb-3"><label class="form-label fw-bold">Đường dẫn (Slug)</label><input type="text" class="form-control" id="cat_slug"></div><button type="submit" class="btn btn-success w-100 fw-bold">LƯU CHUYÊN MỤC</button></form></div></div></div></div>
+    <div class="modal fade" id="userModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header bg-primary text-white"><h5 class="modal-title fw-bold">Cấp Tài khoản Nhân sự</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><form onsubmit="saveUser(event)"><div class="mb-3"><label class="form-label fw-bold">Họ và tên</label><input type="text" class="form-control" id="u_fullname" required></div><div class="mb-3"><label class="form-label fw-bold">Email</label><input type="email" class="form-control" id="u_email" required></div><div class="mb-3"><label class="form-label fw-bold">Tên đăng nhập</label><input type="text" class="form-control" id="u_username" required></div><div class="mb-3"><label class="form-label fw-bold">Mật khẩu</label><input type="password" class="form-control" id="u_password" required></div><div class="mb-3"><label class="form-label fw-bold">Chức vụ (Quyền)</label><select class="form-select" id="u_role"><option value="editor">Biên tập viên</option><option value="admin">Tổng biên tập (Admin)</option></select></div><button type="submit" class="btn btn-primary w-100 fw-bold">TẠO TÀI KHOẢN</button></form></div></div></div></div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
     <script>
-        const API_URL = 'http://localhost:3000/api';
+        const API_URL = 'https://news-24h-backend.onrender.com/api';
         let cmsUser = JSON.parse(localStorage.getItem('cmsUser'));
+        let chartInstance = null; // Biến dùng cho biểu đồ Dashboard
 
         if (!cmsUser || (cmsUser.role !== 'admin' && cmsUser.role !== 'editor')) {
             alert('Bạn không có quyền truy cập trang Quản trị!');
             window.location.href = 'admin-login.html';
         }
 
-        CKEDITOR.replace('art_content', { height: 300 });
-
         document.getElementById('cms-user-name').innerText = cmsUser.fullname;
         document.getElementById('cms-user-role').innerText = cmsUser.role === 'admin' ? 'TỔNG BIÊN TẬP' : 'BIÊN TẬP VIÊN';
 
         if (cmsUser.role !== 'admin') {
-            document.getElementById('menu-users').classList.add('d-none');
-            document.getElementById('art_status').disabled = true; 
+            // Ẩn tất cả các phần tử dành riêng cho Admin nếu là Biên tập viên
+            document.querySelectorAll('.admin-only').forEach(el => el.classList.add('d-none'));
+            
+            // Ẩn quyền chọn xuất bản ngay/hẹn lịch đối với BTV
+            Array.from(document.getElementById('art_status').options).forEach(opt => {
+                if (opt.value === 'published' || opt.value === 'scheduled') {
+                    opt.disabled = true;
+                    opt.classList.add('d-none');
+                }
+            });
         }
+
+        let editorInstance;
+        ClassicEditor.create(document.querySelector('#art_content')).then(editor => { editorInstance = editor; }).catch(error => { console.error('Lỗi khởi tạo CKEditor 5:', error); });
 
         function logoutCMS() {
             localStorage.removeItem('cmsUser');
@@ -301,14 +523,110 @@
         }
 
         // ===================================
-        // 1. QUẢN LÝ BÀI VIẾT & UPLOAD THUMBNAIL URL
+        // 1. TÍNH NĂNG MỚI: BÁO CÁO & DASHBOARD
         // ===================================
-        function previewThumbnail(url) {
+        async function loadDashboard() {
+            if(cmsUser.role !== 'admin') return;
+            try {
+                const res = await fetch(`${API_URL}/admin/dashboard`);
+                const data = await res.json();
+                
+                // Vẽ Biểu đồ Tròn (Chart.js)
+                const labels = data.articleStats.map(s => s.status === 'published' ? 'Đã xuất bản' : (s.status === 'pending' ? 'Chờ duyệt' : (s.status === 'scheduled' ? 'Hẹn đăng' : 'Nháp')));
+                const counts = data.articleStats.map(s => s.count);
+                const ctx = document.getElementById('articleStatusChart').getContext('2d');
+                if (chartInstance) chartInstance.destroy();
+                chartInstance = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: { labels: labels, datasets: [{ data: counts, backgroundColor: ['#198754', '#ffc107', '#0d6efd', '#6c757d'] }] },
+                    options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+                });
+
+                // Render Top Biên tập viên
+                document.getElementById('dash-editor-body').innerHTML = data.editorPerformance.map(e => `
+                    <tr><td class="fw-bold"><i class="fa-solid fa-user-pen text-secondary me-2"></i>${e.fullname}</td><td class="text-end fw-bold text-primary">${e.total_articles}</td></tr>
+                `).join('');
+
+                // Render Top Bài viết Views
+                document.getElementById('dash-top-articles-body').innerHTML = data.topArticles.map(a => `
+                    <tr><td>#${a.id}</td><td class="text-truncate" style="max-width:250px;">${a.title}</td><td class="text-end fw-bold text-success">${a.views}</td></tr>
+                `).join('');
+                
+                // Render Top Chuyên mục
+                document.getElementById('dash-top-categories-body').innerHTML = data.topCategories.map(c => `
+                    <tr><td class="fw-bold">${c.name}</td><td class="text-end text-muted">${c.article_count}</td></tr>
+                `).join('');
+
+            } catch (err) { console.error("Lỗi Dashboard: ", err); }
+        }
+
+        // ===================================
+        // 2. TÍNH NĂNG MỚI: QUẢN LÝ QUẢNG CÁO (ADS)
+        // ===================================
+        async function loadAds() {
+            const res = await fetch(`${API_URL}/ads`);
+            const ads = await res.json();
+            document.getElementById('ads-table-body').innerHTML = ads.map(ad => {
+                let pos = ad.position === 'home' ? 'Trang chủ' : (ad.position === 'sidebar' ? 'Cột bên phải' : 'Trong bài viết');
+                let badge = ad.is_active ? '<span class="badge bg-success">Đang bật</span>' : '<span class="badge bg-secondary">Đã tắt</span>';
+                return `<tr>
+                    <td><img src="${ad.image_url}" style="height:40px; border-radius:4px; max-width: 100px; object-fit:cover;"></td>
+                    <td class="fw-bold">${ad.title}</td><td>${pos}</td><td>${badge}</td>
+                    <td class="text-center">
+                        <button class="btn btn-sm btn-warning me-1" onclick="toggleAd(${ad.id})" title="Bật/Tắt"><i class="fa-solid fa-power-off"></i></button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteAd(${ad.id})" title="Xóa"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+        
+        async function saveAd(e) {
+            e.preventDefault();
+            await fetch(`${API_URL}/ads`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title: document.getElementById('ad_title').value, image_url: document.getElementById('ad_image').value, link: document.getElementById('ad_link').value, position: document.getElementById('ad_pos').value })
+            });
+            bootstrap.Modal.getInstance(document.getElementById('adModal')).hide();
+            loadAds();
+        }
+        async function toggleAd(id) { await fetch(`${API_URL}/ads/${id}/toggle`, { method: 'PATCH' }); loadAds(); }
+        async function deleteAd(id) { if(confirm('Bạn có chắc muốn xóa banner này?')) { await fetch(`${API_URL}/ads/${id}`, { method: 'DELETE' }); loadAds(); } }
+
+        // ===================================
+        // 3. TÍNH NĂNG MỚI: NHẬT KÝ HOẠT ĐỘNG
+        // ===================================
+        async function loadLogs() {
+            const res = await fetch(`${API_URL}/admin/logs`);
+            const logs = await res.json();
+            document.getElementById('logs-table-body').innerHTML = logs.map(l => {
+                let actionColor = l.action.includes('Xóa') ? 'text-danger' : (l.action.includes('Duyệt') ? 'text-success' : 'text-primary');
+                return `<tr>
+                    <td><small class="text-muted">${new Date(l.created_at).toLocaleString('vi-VN')}</small></td>
+                    <td class="fw-bold"><i class="fa-solid fa-user-shield text-secondary me-1"></i> ${l.user_name}</td>
+                    <td class="fw-bold ${actionColor}">${l.action}</td>
+                    <td><span class="badge bg-light text-dark border">#${l.target_id}</span> <span class="text-truncate d-inline-block" style="max-width:300px; vertical-align: bottom;">${l.target_title}</span></td>
+                </tr>`;
+            }).join('');
+        }
+
+        // ===================================
+        // CẬP NHẬT QUẢN LÝ BÀI VIẾT (ĐỂ GỬI TÊN LÊN LOG)
+        // ===================================
+        function toggleScheduledDate() {
+            const isChecked = document.getElementById('enable_schedule').checked;
+            const container = document.getElementById('scheduled_date_container');
+            if (isChecked) { container.classList.remove('d-none'); } else { container.classList.add('d-none'); document.getElementById('art_scheduled_at').value = ''; }
+        }
+
+        function previewThumbnailUrl(url) {
             const container = document.getElementById('thumb-preview-container');
-            if (url) {
-                container.innerHTML = `<img src="${url}" class="img-thumbnail" style="max-height: 120px;" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1557804506-669a67965ba0?w=200';">`;
-            } else {
-                container.innerHTML = '';
+            if (url) { container.innerHTML = `<img src="${url}" class="img-thumbnail" style="max-height: 120px;" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1557804506-669a67965ba0?w=200';">`; document.getElementById('art_thumbnail_file').value = ''; } else { container.innerHTML = ''; }
+        }
+
+        function previewThumbnailFile(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) { document.getElementById('thumb-preview-container').innerHTML = `<img src="${e.target.result}" class="img-thumbnail" style="max-height: 120px;">`; document.getElementById('art_thumbnail_url').value = ''; }
+                reader.readAsDataURL(input.files[0]);
             }
         }
 
@@ -320,25 +638,30 @@
                 tbody.innerHTML = '';
 
                 articles.forEach(a => {
-                    let badge = '<span class="badge bg-warning text-dark">Chờ duyệt</span>';
+                    let badge = '';
                     if (a.status === 'published') badge = '<span class="badge bg-success">Đã xuất bản</span>';
-                    else if (a.status === 'draft') badge = '<span class="badge bg-secondary">Bản nháp</span>';
+                    else if (a.status === 'scheduled') badge = '<span class="badge bg-primary"><i class="fa-regular fa-clock"></i> Hẹn đăng</span>';
+                    else if (a.status === 'pending') badge = '<span class="badge bg-warning text-dark">Chờ duyệt</span>';
+                    else badge = '<span class="badge bg-secondary">Nháp</span>';
 
                     let approveBtn = '';
                     if (cmsUser.role === 'admin') {
-                        approveBtn = a.status === 'published' 
+                        approveBtn = (a.status === 'published' || a.status === 'scheduled')
                             ? `<button class="btn btn-sm btn-outline-secondary me-1" onclick="changeStatus(${a.id}, 'pending')">Gỡ bài</button>`
                             : `<button class="btn btn-sm btn-success me-1" onclick="changeStatus(${a.id}, 'published')">Duyệt đăng</button>`;
                     }
 
+                    let timeText = a.scheduled_at ? `<span class="text-primary fw-bold"><i class="fa-regular fa-clock"></i> ${new Date(a.scheduled_at).toLocaleString('vi-VN')}</span>` : new Date(a.created_at).toLocaleDateString('vi-VN');
+
                     tbody.innerHTML += `
                         <tr>
                             <td>#${a.id}</td>
-                            <td class="fw-bold" style="max-width: 300px;">${a.title}</td>
+                            <td class="fw-bold" style="max-width: 250px;">${a.title}</td>
                             <td><span class="badge bg-light text-dark border">${a.category || 'N/A'}</span></td>
                             <td>${a.author || 'Tòa soạn'}</td>
+                            <td class="fw-semibold text-success">${a.views || 0}</td>
                             <td>${badge}</td>
-                            <td>${new Date(a.created_at).toLocaleDateString('vi-VN')}</td>
+                            <td>${timeText}</td>
                             <td class="text-center">
                                 ${approveBtn}
                                 <button class="btn btn-sm btn-primary me-1" onclick="editArticle(${a.id})"><i class="fa-solid fa-pen"></i></button>
@@ -351,9 +674,10 @@
         }
 
         async function changeStatus(id, newStatus) {
+            // Nâng cấp: Truyền thêm User Info để ghi Log
             await fetch(`${API_URL}/articles/${id}/status`, {
-                method: 'PATCH', headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ status: newStatus })
+                method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: newStatus, admin_id: cmsUser.id, admin_name: cmsUser.fullname })
             });
             loadArticles();
         }
@@ -362,8 +686,9 @@
             document.getElementById('articleForm').reset();
             document.getElementById('art_id').value = '';
             document.getElementById('thumb-preview-container').innerHTML = '';
-            CKEDITOR.instances.art_content.setData('');
-            
+            if (editorInstance) { editorInstance.setData(''); }
+            document.getElementById('enable_schedule').checked = false; toggleScheduledDate();
+
             const res = await fetch(`${API_URL}/categories`);
             const categories = await res.json();
             const select = document.getElementById('art_category_id');
@@ -376,211 +701,130 @@
         async function saveArticle(e) {
             e.preventDefault();
             const id = document.getElementById('art_id').value;
-            const payload = {
-                title: document.getElementById('art_title').value,
-                category_id: document.getElementById('art_category_id').value,
-                status: cmsUser.role === 'admin' ? document.getElementById('art_status').value : 'pending',
-                thumbnail: document.getElementById('art_thumbnail').value,
-                content: CKEDITOR.instances.art_content.getData(),
-                author: cmsUser.fullname
-            };
-            const url = id ? `${API_URL}/articles/${id}` : `${API_URL}/articles`;
+            const formData = new FormData();
+            
+            formData.append('title', document.getElementById('art_title').value);
+            formData.append('category_id', document.getElementById('art_category_id').value);
+            
+            let finalStatus = document.getElementById('art_status').value;
+            if (cmsUser.role !== 'admin' && (finalStatus === 'published' || finalStatus === 'scheduled')) {
+                finalStatus = 'pending';
+            }
+            formData.append('status', finalStatus);
+            
+            if (document.getElementById('enable_schedule').checked && document.getElementById('art_scheduled_at').value) {
+                formData.append('scheduled_at', document.getElementById('art_scheduled_at').value);
+            } else {
+                formData.append('scheduled_at', '');
+            }
+            
+            const contentData = editorInstance ? editorInstance.getData() : '';
+            formData.append('content', contentData);
+            formData.append('author_id', cmsUser.id);
+            formData.append('author_name', cmsUser.fullname); // Truyền thêm User Info để ghi Log
+            
+            const fileInput = document.getElementById('art_thumbnail_file');
+            const urlInput = document.getElementById('art_thumbnail_url').value;
+            if (fileInput.files.length > 0) formData.append('thumbnail', fileInput.files[0]); 
+            else formData.append('thumbnail_url', urlInput);       
+
             const method = id ? 'PUT' : 'POST';
-            await fetch(url, { method, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
-            bootstrap.Modal.getInstance(document.getElementById('articleModal')).hide();
-            loadArticles();
+            try {
+                await fetch(id ? `${API_URL}/articles/${id}` : `${API_URL}/articles`, { method: method, body: formData });
+                bootstrap.Modal.getInstance(document.getElementById('articleModal')).hide();
+                loadArticles();
+            } catch (err) { alert('Lỗi khi lưu bài viết!'); }
+        }
+
+        async function editArticle(id) {
+            try {
+                const res = await fetch(`${API_URL}/articles/${id}`);
+                const article = await res.json();
+
+                document.getElementById('art_id').value = article.id;
+                document.getElementById('art_title').value = article.title;
+                document.getElementById('art_status').value = article.status;
+                
+                if(article.scheduled_at) {
+                    document.getElementById('enable_schedule').checked = true;
+                    const tzoffset = (new Date()).getTimezoneOffset() * 60000;
+                    const localISOTime = (new Date(new Date(article.scheduled_at) - tzoffset)).toISOString().slice(0, 16);
+                    document.getElementById('art_scheduled_at').value = localISOTime;
+                    document.getElementById('scheduled_date_container').classList.remove('d-none');
+                } else {
+                    document.getElementById('enable_schedule').checked = false;
+                    document.getElementById('art_scheduled_at').value = '';
+                    document.getElementById('scheduled_date_container').classList.add('d-none');
+                }
+
+                document.getElementById('art_thumbnail_url').value = article.thumbnail || '';
+                document.getElementById('art_thumbnail_file').value = '';
+                previewThumbnailUrl(article.thumbnail || '');
+
+                if (editorInstance) { editorInstance.setData(article.content || ''); }
+
+                const catRes = await fetch(`${API_URL}/categories`);
+                const categories = await catRes.json();
+                const select = document.getElementById('art_category_id');
+                select.innerHTML = '';
+                categories.forEach(c => { select.innerHTML += `<option value="${c.id}" ${c.id === article.category_id ? 'selected' : ''}>${c.name}</option>`; });
+
+                new bootstrap.Modal(document.getElementById('articleModal')).show();
+            } catch (err) { alert('Lỗi tải dữ liệu bài viết!'); }
         }
 
         async function deleteArticle(id) {
-            if(confirm('Bạn có chắc muốn xóa bài viết này?')) {
-                await fetch(`${API_URL}/articles/${id}`, { method: 'DELETE' });
+            if (confirm('Bạn có chắc muốn xóa bài viết này?')) {
+                // Nâng cấp: Truyền qua Query String để ghi Log
+                await fetch(`${API_URL}/articles/${id}?admin_id=${cmsUser.id}&admin_name=${cmsUser.fullname}`, { method: 'DELETE' });
                 loadArticles();
             }
         }
 
         // ===================================
-        // 2. QUẢN LÝ CHUYÊN MỤC & AUTO-SLUG & XÓA CHUYÊN MỤC
+        // KHUNG PREVIEW & MEDIA & CATEGORIES & USERS (Giữ Nguyên Code)
         // ===================================
-        document.getElementById('cat_name').addEventListener('input', function() {
-            let name = this.value;
-            let slug = name.toLowerCase()
-                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-                .replace(/đ/g, 'd')
-                .replace(/[^a-z0-9]/g, '-')
-                .replace(/-+/g, '-') 
-                .replace(/^-|-$/g, '');
-            document.getElementById('cat_slug').value = slug;
-        });
-
-        async function loadCategoriesAdmin() {
-            try {
-                const res = await fetch(`${API_URL}/categories`);
-                const categories = await res.json();
-                const tbody = document.getElementById('categories-table-body');
-                tbody.innerHTML = '';
-                categories.forEach(c => {
-                    tbody.innerHTML += `
-                        <tr>
-                            <td>#${c.id}</td>
-                            <td class="fw-bold">${c.name}</td>
-                            <td>${c.slug || ''}</td>
-                            <td class="text-center"><button class="btn btn-sm btn-danger" onclick="deleteCategory(${c.id})"><i class="fa-solid fa-trash"></i> Xóa</button></td>
-                        </tr>
-                    `;
-                });
-            } catch (err) { console.error(err); }
+        function previewArticle() {
+            const title = document.getElementById('art_title').value || 'Tiêu đề bài viết...';
+            const catSelect = document.getElementById('art_category_id');
+            const category = catSelect.options[catSelect.selectedIndex]?.text || 'Chuyên mục';
+            const content = editorInstance.getData() || '<p class="text-muted">Nội dung bài viết sẽ hiển thị ở đây...</p>';
+            let thumbUrl = document.getElementById('thumb-preview-container').querySelector('img')?.src || 'https://images.unsplash.com/photo-1557804506-669a67965ba0?w=800';
+            const previewFrame = document.getElementById('preview-frame');
+            previewFrame.innerHTML = `<span class="badge bg-danger mb-2">${category}</span><h1 class="fw-bold" style="font-size: 2rem;">${title}</h1><div class="text-muted mb-3"><i class="fa-regular fa-clock"></i> ${new Date().toLocaleString('vi-VN')} | <i class="fa-solid fa-user"></i> ${cmsUser.fullname}</div><img src="${thumbUrl}" class="img-fluid rounded mb-4 w-100" style="max-height:450px; object-fit:cover;"><div style="font-size: 1.1rem; line-height: 1.8;">${content}</div>`;
+            new bootstrap.Modal(document.getElementById('previewModal')).show();
         }
-
-        function openCategoryModal() {
-            document.getElementById('cat_name').value = '';
-            document.getElementById('cat_slug').value = '';
-            new bootstrap.Modal(document.getElementById('categoryModal')).show();
+        function switchPreview(mode) {
+            const frame = document.getElementById('preview-frame');
+            if (mode === 'mobile') { frame.className = 'preview-mobile bg-white p-3 text-start'; } else { frame.className = 'preview-desktop bg-white p-4 text-start'; }
         }
-
-        async function saveCategory(e) {
-            e.preventDefault();
-            const payload = { name: document.getElementById('cat_name').value, slug: document.getElementById('cat_slug').value };
-            try {
-                await fetch(`${API_URL}/categories`, { 
-                    method: 'POST', 
-                    headers: {'Content-Type': 'application/json'}, 
-                    body: JSON.stringify(payload) 
-                });
-                alert('Đã thêm chuyên mục thành công!');
-                bootstrap.Modal.getInstance(document.getElementById('categoryModal')).hide();
-                loadCategoriesAdmin();
-            } catch (err) { alert('Lỗi khi thêm chuyên mục!'); }
-        }
-
-        async function deleteCategory(id) {
-            if(confirm('Bạn có chắc chắn muốn xóa chuyên mục này không?')) {
-                try {
-                    await fetch(`${API_URL}/categories/${id}`, { method: 'DELETE' });
-                    alert('Đã xóa chuyên mục thành công!');
-                    loadCategoriesAdmin();
-                } catch(err) { alert('Lỗi khi xóa chuyên mục!'); }
-            }
-        }
-
-        // ===================================
-        // 3. QUẢN LÝ NHÂN SỰ THỰC TẾ
-        // ===================================
-        async function loadUsersAdmin() {
-    try {
-        const res = await fetch(`${API_URL}/users/staff`);
-        const users = await res.json();
-        const tbody = document.getElementById('users-table-body');
-        tbody.innerHTML = '';
+        async function loadMediaLibrary() { try { const res = await fetch(`${API_URL}/media`); const images = await res.json(); const grid = document.getElementById('media-library-grid'); grid.innerHTML = images.map(img => `<div class="media-item"><img src="${img}"></div>`).join(''); } catch (err) {} }
+        async function uploadMediaDirectly(input) { if (input.files.length === 0) return; const formData = new FormData(); formData.append('file', input.files[0]); await fetch(`${API_URL}/media`, { method: 'POST', body: formData }); input.value = ''; loadMediaLibrary(); }
+        async function openMediaModal() { try { const res = await fetch(`${API_URL}/media`); const images = await res.json(); const grid = document.getElementById('modal-media-grid'); grid.innerHTML = images.map(img => `<div class="media-item" onclick="selectMediaUrl('${img}')"><img src="${img}"></div>`).join(''); new bootstrap.Modal(document.getElementById('mediaSelectModal')).show(); } catch (err) {} }
+        function selectMediaUrl(url) { document.getElementById('art_thumbnail_url').value = url; previewThumbnailUrl(url); bootstrap.Modal.getInstance(document.getElementById('mediaSelectModal')).hide(); }
         
-        if (!Array.isArray(users) || users.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">Chưa có tài khoản nhân sự nào trong hệ thống.</td></tr>`;
-            return;
-        }
-
-        users.forEach(u => {
-            let roleBadge = u.role === 'admin' ? '<span class="badge bg-danger">Tổng biên tập</span>' : '<span class="badge bg-primary">Biên tập viên</span>';
-            let deleteBtn = (cmsUser && u.id === cmsUser.id) ? '-' : `<button class="btn btn-sm btn-danger" onclick="deleteUser(${u.id})"><i class="fa-solid fa-trash"></i> Xóa</button>`;
-            
-            tbody.innerHTML += `
-                <tr>
-                    <td>#${u.id}</td>
-                    <td class="fw-bold">${u.fullname || 'Chưa cập nhật'}</td>
-                    <td>${u.username || ''}</td>
-                    <td>${u.email || ''}</td>
-                    <td>${roleBadge}</td>
-                    <td class="text-center">${deleteBtn}</td>
-                </tr>
-            `;
-        });
-    } catch (err) { 
-        console.error("Lỗi tải nhân sự:", err);
-        document.getElementById('users-table-body').innerHTML = `<tr><td colspan="6" class="text-center text-danger py-4">Lỗi kết nối tới máy chủ!</td></tr>`;
-    }
-}
-
-        function openUserModal() {
-            new bootstrap.Modal(document.getElementById('userModal')).show();
-        }
-
-        async function saveUser(e) {
-            e.preventDefault();
-            const payload = {
-                fullname: document.getElementById('u_fullname').value,
-                email: document.getElementById('u_email').value,
-                username: document.getElementById('u_username').value,
-                password: document.getElementById('u_password').value,
-                role: document.getElementById('u_role').value
-            };
-            try {
-                await fetch(`${API_URL}/users/staff`, {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify(payload)
-                });
-                alert('Đã cấp tài khoản nhân sự thành công!');
-                bootstrap.Modal.getInstance(document.getElementById('userModal')).hide();
-                loadUsersAdmin();
-            } catch (err) { alert('Lỗi khi tạo tài khoản!'); }
-        }
-
-        async function deleteUser(id) {
-            if(confirm('Bạn có chắc muốn xóa tài khoản nhân sự này?')) {
-                await fetch(`${API_URL}/users/${id}`, { method: 'DELETE' });
-                loadUsersAdmin();
-            }
-        }
+        document.getElementById('cat_name').addEventListener('input', function () { let name = this.value; let slug = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, ''); document.getElementById('cat_slug').value = slug; });
+        async function loadCategoriesAdmin() { try { const res = await fetch(`${API_URL}/categories`); const categories = await res.json(); const tbody = document.getElementById('categories-table-body'); tbody.innerHTML = ''; categories.forEach(c => { tbody.innerHTML += `<tr><td>#${c.id}</td><td class="fw-bold">${c.name}</td><td>${c.slug || ''}</td><td class="text-center"><button class="btn btn-sm btn-danger" onclick="deleteCategory(${c.id})"><i class="fa-solid fa-trash"></i> Xóa</button></td></tr>`; }); } catch (err) {} }
+        function openCategoryModal() { document.getElementById('cat_name').value = ''; document.getElementById('cat_slug').value = ''; new bootstrap.Modal(document.getElementById('categoryModal')).show(); }
+        async function saveCategory(e) { e.preventDefault(); const payload = { name: document.getElementById('cat_name').value, slug: document.getElementById('cat_slug').value }; try { await fetch(`${API_URL}/categories`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }); alert('Đã thêm chuyên mục thành công!'); bootstrap.Modal.getInstance(document.getElementById('categoryModal')).hide(); loadCategoriesAdmin(); } catch (err) {} }
+        async function deleteCategory(id) { if (confirm('Bạn có chắc chắn muốn xóa chuyên mục này không?')) { try { await fetch(`${API_URL}/categories/${id}`, { method: 'DELETE' }); alert('Đã xóa chuyên mục thành công!'); loadCategoriesAdmin(); } catch (err) {} } }
+        async function loadUsersAdmin() { try { const res = await fetch(`${API_URL}/users/staff`); const users = await res.json(); const tbody = document.getElementById('users-table-body'); tbody.innerHTML = ''; if (!Array.isArray(users) || users.length === 0) { tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">Chưa có tài khoản nhân sự nào trong hệ thống.</td></tr>`; return; } users.forEach(u => { let roleBadge = u.role === 'admin' ? '<span class="badge bg-danger">Tổng biên tập</span>' : '<span class="badge bg-primary">Biên tập viên</span>'; let deleteBtn = (cmsUser && u.id === cmsUser.id) ? '-' : `<button class="btn btn-sm btn-danger" onclick="deleteUser(${u.id})"><i class="fa-solid fa-trash"></i> Xóa</button>`; tbody.innerHTML += `<tr><td>#${u.id}</td><td class="fw-bold">${u.fullname || 'Chưa cập nhật'}</td><td>${u.username || ''}</td><td>${u.email || ''}</td><td>${roleBadge}</td><td class="text-center">${deleteBtn}</td></tr>`; }); } catch (err) {} }
+        function openUserModal() { new bootstrap.Modal(document.getElementById('userModal')).show(); }
+        async function saveUser(e) { e.preventDefault(); const payload = { fullname: document.getElementById('u_fullname').value, email: document.getElementById('u_email').value, username: document.getElementById('u_username').value, password: document.getElementById('u_password').value, role: document.getElementById('u_role').value }; try { await fetch(`${API_URL}/users/staff`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }); alert('Đã cấp tài khoản nhân sự thành công!'); bootstrap.Modal.getInstance(document.getElementById('userModal')).hide(); loadUsersAdmin(); } catch (err) {} }
+        async function deleteUser(id) { if (confirm('Bạn có chắc muốn xóa tài khoản nhân sự này?')) { await fetch(`${API_URL}/users/${id}`, { method: 'DELETE' }); loadUsersAdmin(); } }
+        function switchFeedbackTab(tabId, el) { document.getElementById('tab-feedbacks').classList.add('d-none'); document.getElementById('tab-reports').classList.add('d-none'); document.getElementById(tabId).classList.remove('d-none'); document.querySelectorAll('#feedbackTabs .nav-link').forEach(nav => nav.classList.remove('active')); el.classList.add('active'); }
+        async function loadAdminFeedbacks() { try { const resFb = await fetch(`${API_URL}/admin/feedbacks`); const feedbacks = await resFb.json(); const fbBody = document.getElementById('feedback-table-body'); fbBody.innerHTML = ''; feedbacks.forEach(f => { const typeBadge = f.type === 'error' ? '<span class="badge bg-danger">Báo lỗi</span>' : '<span class="badge bg-success">Đóng góp</span>'; fbBody.innerHTML += `<tr><td>${new Date(f.created_at).toLocaleDateString('vi-VN')}</td><td class="fw-bold">${f.fullname || 'Độc giả'}</td><td>${typeBadge}</td><td>${f.content}</td><td>${f.article_title || 'N/A'}</td></tr>`; }); const resRep = await fetch(`${API_URL}/admin/reported-comments`); const reports = await resRep.json(); const repBody = document.getElementById('reported-comments-body'); repBody.innerHTML = ''; reports.forEach(r => { repBody.innerHTML += `<tr><td><span class="badge bg-danger fs-6">${r.reports} lần</span></td><td class="fw-bold">${r.fullname}</td><td class="text-danger fw-semibold">${r.content}</td><td>${r.article_title}</td><td><button class="btn btn-sm btn-dark" onclick="deleteComment(${r.id})"><i class="fa-solid fa-trash"></i> Xóa BL</button></td></tr>`; }); } catch (err) {} }
+        async function deleteComment(id) { if (confirm('Bạn có chắc chắn muốn xóa bình luận vi phạm này?')) { try { await fetch(`${API_URL}/comments/${id}`, { method: 'DELETE' }); alert('Đã xóa bình luận thành công!'); loadAdminFeedbacks(); } catch (err) {} } }
 
         // ===================================
-        // 4. QUẢN LÝ HÒM THƯ / BÁO XẤU & XÓA BÌNH LUẬN
+        // KHỞI TẠO DỮ LIỆU ĐẦU TIÊN
         // ===================================
-        function switchFeedbackTab(tabId, el) {
-            document.getElementById('tab-feedbacks').classList.add('d-none');
-            document.getElementById('tab-reports').classList.add('d-none');
-            document.getElementById(tabId).classList.remove('d-none');
-            document.querySelectorAll('#feedbackTabs .nav-link').forEach(nav => nav.classList.remove('active'));
-            el.classList.add('active');
+        if (cmsUser.role === 'admin') {
+            loadDashboard(); // Load biểu đồ nếu là admin
+        } else {
+            loadArticles(); // Load thẳng bài viết nếu là BTV
         }
-
-        async function loadAdminFeedbacks() {
-            try {
-                const resFb = await fetch(`${API_URL}/admin/feedbacks`);
-                const feedbacks = await resFb.json();
-                const fbBody = document.getElementById('feedback-table-body');
-                fbBody.innerHTML = '';
-                feedbacks.forEach(f => {
-                    const typeBadge = f.type === 'error' ? '<span class="badge bg-danger">Báo lỗi</span>' : '<span class="badge bg-success">Đóng góp</span>';
-                    fbBody.innerHTML += `<tr><td>${new Date(f.created_at).toLocaleDateString('vi-VN')}</td><td class="fw-bold">${f.fullname || 'Độc giả'}</td><td>${typeBadge}</td><td>${f.content}</td><td>${f.article_title || 'N/A'}</td></tr>`;
-                });
-
-                const resRep = await fetch(`${API_URL}/admin/reported-comments`);
-                const reports = await resRep.json();
-                const repBody = document.getElementById('reported-comments-body');
-                repBody.innerHTML = '';
-                reports.forEach(r => {
-                    repBody.innerHTML += `
-                        <tr>
-                            <td><span class="badge bg-danger fs-6">${r.reports} lần</span></td>
-                            <td class="fw-bold">${r.fullname}</td>
-                            <td class="text-danger fw-semibold">${r.content}</td>
-                            <td>${r.article_title}</td>
-                            <td><button class="btn btn-sm btn-dark" onclick="deleteComment(${r.id})"><i class="fa-solid fa-trash"></i> Xóa BL</button></td>
-                        </tr>`;
-                });
-            } catch (err) { console.error(err); }
-        }
-
-        async function deleteComment(id) {
-            if(confirm('Bạn có chắc chắn muốn xóa bình luận vi phạm này?')) {
-                try {
-                    await fetch(`${API_URL}/comments/${id}`, { method: 'DELETE' });
-                    alert('Đã xóa bình luận thành công!');
-                    loadAdminFeedbacks(); 
-                } catch(err) { alert('Lỗi khi xóa bình luận!'); }
-            }
-        }
-
-        // INIT
-        loadArticles();
     </script>
 </body>
+
 </html>

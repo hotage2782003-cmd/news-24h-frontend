@@ -52,7 +52,7 @@
         </div>
     </div>
 
-    <!-- 2. MAIN NAVBAR (Tích hợp Đăng nhập) -->
+    <!-- 2. MAIN NAVBAR -->
     <nav class="navbar navbar-expand-lg navbar-dark navbar-main sticky-top shadow">
         <div class="container">
             <a class="navbar-brand text-white" href="index.html">24H<span style="font-weight: 300;">NEWS</span></a>
@@ -69,7 +69,6 @@
                         <button class="btn btn-dark btn-sm px-3" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
                     </div>
                 </form>
-                <!-- KHU VỰC ĐĂNG NHẬP -->
                 <div class="d-flex align-items-center ms-lg-3 mt-2 mt-lg-0" id="user-menu-action">
                     <a href="login.html" class="btn btn-outline-light btn-sm fw-bold"><i class="fa-solid fa-user me-1"></i> Đăng nhập</a>
                 </div>
@@ -92,6 +91,9 @@
                 <div class="row" id="articles-grid"></div>
             </div>
             <div class="col-lg-4 mb-4">
+                <!-- VỊ TRÍ QUẢNG CÁO SIDEBAR -->
+                <div id="ad-sidebar-container" class="mb-4 text-center w-100"></div>
+
                 <div class="section-header"><h3>Tin Mới Cập Nhật</h3></div>
                 <div id="sidebar-articles" class="d-flex flex-column gap-3"></div>
             </div>
@@ -113,15 +115,12 @@
                 <div class="col-lg-2 col-6 mb-4">
                     <h5>Thông Tin</h5>
                     <ul class="list-unstyled d-flex flex-column gap-2">
-                        <li><a href="#">Giới thiệu tòa soạn</a></li>
-                        <li><a href="#">Bảng giá quảng cáo</a></li>
-                        <li><a href="#">Chính sách bảo mật</a></li>
-                        <li><a href="#">Điều khoản sử dụng</a></li>
+                        <li><a href="#">Giới thiệu tòa soạn</a></li><li><a href="#">Bảng giá quảng cáo</a></li><li><a href="#">Chính sách bảo mật</a></li><li><a href="#">Điều khoản sử dụng</a></li>
                     </ul>
                 </div>
                 <div class="col-lg-4 mb-4">
-                    <h5>Tòa Soạn & Liên Hệ</h5>
-                    <p class="mb-2"><i class="fa-solid fa-location-dot me-2 text-danger"></i> Tầng 5, Tòa nhà Báo chí, Xuân Đỉnh, Bắc Từ Liêm, Hà Nội</p>
+                    <h5>Liên Hệ</h5>
+                    <p class="mb-2"><i class="fa-solid fa-location-dot me-2 text-danger"></i> Tầng 5, Tòa nhà Báo chí, Xuân Đỉnh, Hà Nội</p>
                     <p class="mb-2"><i class="fa-solid fa-phone me-2 text-danger"></i> Đường dây nóng: 0123.456.789</p>
                     <p class="mb-0"><i class="fa-solid fa-envelope me-2 text-danger"></i> Email: toasoan@24hnews.vn</p>
                 </div>
@@ -134,7 +133,7 @@
     </footer>
 
     <script>
-        const API_URL = 'http://localhost:3000/api';
+        const API_URL = 'https://news-24h-backend.onrender.com/api';
         const categoryId = new URLSearchParams(window.location.search).get('id');
 
         document.getElementById('current-date').innerText = new Date().toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
@@ -146,12 +145,7 @@
             const actionContainer = document.getElementById('user-menu-action');
             if (user && actionContainer) {
                 const targetPage = user.role === 'reader' ? 'profile.html' : 'admin.html';
-                actionContainer.innerHTML = `
-                    <a href="${targetPage}" class="text-white fw-bold text-decoration-none me-3" style="font-size: 0.9rem;">
-                        <i class="fa-solid fa-circle-user text-warning me-1"></i> ${user.fullname}
-                    </a>
-                    <button onclick="logoutUser()" class="btn btn-light btn-sm fw-bold text-danger py-1 px-2" style="font-size: 0.8rem;">Đăng xuất</button>
-                `;
+                actionContainer.innerHTML = `<a href="${targetPage}" class="text-white fw-bold text-decoration-none me-3" style="font-size: 0.9rem;"><i class="fa-solid fa-circle-user text-warning me-1"></i> ${user.fullname}</a><button onclick="logoutUser()" class="btn btn-light btn-sm fw-bold text-danger py-1 px-2" style="font-size: 0.8rem;">Đăng xuất</button>`;
             }
         }
 
@@ -180,6 +174,22 @@
                     if (c.id == categoryId) document.getElementById('category-title').innerText = c.name;
                 });
             } catch (err) { console.error(err); }
+        }
+
+        // TẢI QUẢNG CÁO CỘT BÊN PHẢI (SIDEBAR)
+        async function loadPublicAds() {
+            try {
+                const res = await fetch(`${API_URL}/public/ads`);
+                const ads = await res.json();
+                const sidebarContainer = document.getElementById('ad-sidebar-container');
+                if(sidebarContainer) sidebarContainer.innerHTML = '';
+
+                ads.forEach(ad => {
+                    if (ad.position === 'sidebar' && sidebarContainer) {
+                        sidebarContainer.innerHTML += `<a href="${ad.link}" target="_blank" class="d-block mb-3"><img src="${ad.image_url}" alt="${ad.title}" class="img-fluid rounded shadow-sm" style="max-width: 100%;"></a>`;
+                    }
+                });
+            } catch (err) { console.error("Lỗi tải quảng cáo:", err); }
         }
 
         async function loadCategoryArticles() {
@@ -249,6 +259,7 @@
 
         checkUserLoginStatus();
         loadCategoryArticles();
+        document.addEventListener('DOMContentLoaded', loadPublicAds);
     </script>
 </body>
 </html>
