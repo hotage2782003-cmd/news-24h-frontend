@@ -256,28 +256,42 @@
         }
 
         function toggleAudioReader() {
-            if (!('speechSynthesis' in window)) return alert('Trình duyệt không hỗ trợ đọc giọng nói!');
-            const btn = document.getElementById('tts-btn');
-            if (isPlayingSpeech) {
-                speechSynthesis.cancel();
-                isPlayingSpeech = false;
-                btn.innerHTML = '<i class="fa-solid fa-headphones"></i> Đọc bài viết';
-                btn.classList.remove('text-danger', 'border-danger');
-            } else {
-                const textToRead = document.getElementById('article-title').innerText + ". " + stripHTML(document.getElementById('article-content').innerHTML);
-                speechUtterance = new SpeechSynthesisUtterance(textToRead);
-                speechUtterance.lang = 'vi-VN';
-                speechUtterance.onend = () => {
-                    isPlayingSpeech = false;
-                    btn.innerHTML = '<i class="fa-solid fa-headphones"></i> Đọc bài viết';
-                    btn.classList.remove('text-danger', 'border-danger');
-                };
-                speechSynthesis.speak(speechUtterance);
-                isPlayingSpeech = true;
-                btn.innerHTML = '<i class="fa-solid fa-stop"></i> Đang đọc...';
-                btn.classList.add('text-danger', 'border-danger');
-            }
-        }
+    if (!('speechSynthesis' in window)) return alert('Trình duyệt không hỗ trợ đọc giọng nói!');
+    const btn = document.getElementById('tts-btn');
+
+    if (isPlayingSpeech) {
+        speechSynthesis.cancel();
+        isPlayingSpeech = false;
+        btn.innerHTML = '<i class="fa-solid fa-headphones"></i> Đọc bài viết';
+        btn.classList.remove('text-danger', 'border-danger');
+        return;
+    }
+
+    const textToRead = document.getElementById('article-title').innerText + ". " + stripHTML(document.getElementById('article-content').innerHTML);
+    speechUtterance = new SpeechSynthesisUtterance(textToRead);
+    speechUtterance.lang = 'vi-VN';
+
+    const voices = speechSynthesis.getVoices();
+    const viVoice = voices.find(v => v.lang.includes('vi') || v.name.toLowerCase().includes('vietnam'));
+    if (viVoice) {
+        speechUtterance.voice = viVoice;
+    }
+
+    speechUtterance.onend = () => {
+        isPlayingSpeech = false;
+        btn.innerHTML = '<i class="fa-solid fa-headphones"></i> Đọc bài viết';
+        btn.classList.remove('text-danger', 'border-danger');
+    };
+
+    speechSynthesis.speak(speechUtterance);
+    isPlayingSpeech = true;
+    btn.innerHTML = '<i class="fa-solid fa-stop"></i> Đang đọc...';
+    btn.classList.add('text-danger', 'border-danger');
+}
+
+if ('speechSynthesis' in window) {
+    speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
+}
 
         function shareSocial(platform) {
             const url = encodeURIComponent(window.location.href);
